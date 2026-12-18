@@ -1,15 +1,21 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"log"
 	"net/http"
+	"os/signal"
+	"syscall"
+	"time"
 	"workflow-approval/db"
 )
 
 func main() {
 	database := db.InitDB()
-	mux := http.NewServeMux()
 	workflowHandler, workflowStepHandler, requestHandler := db.ConnectHandlers(database)
+
+	mux := http.NewServeMux()
 
 	mux.HandleFunc("POST /workflows", workflowHandler.Create)
 	mux.HandleFunc("GET /workflows", workflowHandler.GetAll)
@@ -23,5 +29,30 @@ func main() {
 	mux.HandleFunc("POST /requests/approve", requestHandler.Approve)
 	mux.HandleFunc("POST /requests/reject", requestHandler.Reject)
 
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	srv := &http.Server{
+		Addr:    ":8080",
+		Handler: mux,
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		log.Println("Server starting on :8080")
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("ListenAndServe error: %v", err)
+		}
+	}()
+
+	<-ctx.Done()
+	log.Println("Shutting down server...")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		log.Fatalf("Forced shutdown: %v", err)
+	}
+
+	log.Println("Server stopped gracefully")
 }

@@ -1,16 +1,27 @@
 package main
 
 import (
+	"log"
 	"net/http"
 	"workflow-approval/db"
-	"workflow-approval/handler"
 )
 
 func main() {
-	db.InitDB()
+	database := db.InitDB()
+	mux := http.NewServeMux()
+	workflowHandler, workflowStepHandler, requestHandler := db.ConnectHandlers(database)
 
-	http.HandleFunc("/workflows/{id}/steps", handler.WorkflowStepHandler)
-	http.HandleFunc("/workflows", handler.WorkflowHandler)
-	http.HandleFunc("/requests", handler.RequestHandler)
-	http.ListenAndServe(":8080", nil)
+	mux.HandleFunc("POST /workflows", workflowHandler.Create)
+	mux.HandleFunc("GET /workflows", workflowHandler.GetAll)
+	mux.HandleFunc("GET /workflows/{id}", workflowHandler.GetByID)
+
+	mux.HandleFunc("POST /workflows/{id}/steps", workflowStepHandler.Create)
+	mux.HandleFunc("GET /workflows/{id}/steps", workflowStepHandler.GetAll)
+
+	mux.HandleFunc("POST /requests", requestHandler.Create)
+	mux.HandleFunc("GET /requests/{id}", requestHandler.GetByID)
+	mux.HandleFunc("POST /requests/approve", requestHandler.Approve)
+	mux.HandleFunc("POST /requests/reject", requestHandler.Reject)
+
+	log.Fatal(http.ListenAndServe(":8080", mux))
 }

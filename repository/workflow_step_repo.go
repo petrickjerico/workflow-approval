@@ -2,27 +2,44 @@ package repository
 
 import (
 	"workflow-approval/model"
+
+	"gorm.io/gorm"
 )
 
 type WorkflowStepRepo struct {
-	db map[uint]*model.WorkflowStep
+	db *gorm.DB
 }
 
-func NewWorkflowStepRepository() *WorkflowStepRepo {
-	return &WorkflowStepRepo{
-		db: make(map[uint]*model.WorkflowStep),
+func NewWorkflowStepRepository(db *gorm.DB) *WorkflowStepRepo {
+	return &WorkflowStepRepo{db: db}
+}
+
+func (r *WorkflowStepRepo) Create(step *model.WorkflowStep) error {
+	result := r.db.Create(step)
+	return result.Error
+}
+
+func (r *WorkflowStepRepo) GetAll() ([]model.WorkflowStep, error) {
+	var steps []model.WorkflowStep
+	result := r.db.Find(&steps)
+	return steps, result.Error
+}
+
+func (r *WorkflowStepRepo) GetByID(id uint) (*model.WorkflowStep, error) {
+	var step model.WorkflowStep
+	result := r.db.First(&step, id)
+	if result.Error != nil {
+		return nil, result.Error
 	}
+	return &step, nil
 }
 
-func (r *WorkflowStepRepo) GetByID(id uint) (*model.WorkflowStep, bool) {
-	w, ok := r.db[id]
-	return w, ok
+func (r *WorkflowStepRepo) Save(step *model.WorkflowStep) error {
+	result := r.db.Save(step)
+	return result.Error
 }
 
-func (r *WorkflowStepRepo) Save(w *model.WorkflowStep) {
-	r.db[w.ID] = w
-}
-
-func (r *WorkflowStepRepo) Delete(id uint) {
-	delete(r.db, id)
+func (r *WorkflowStepRepo) Delete(id uint) error {
+	result := r.db.Delete(&model.WorkflowStep{}, id)
+	return result.Error
 }

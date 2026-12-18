@@ -11,6 +11,7 @@ const (
 )
 
 type Request struct {
+	Model
 	ID          uint `gorm:"primaryKey"`
 	WorkflowID  uint
 	CurrentStep uint

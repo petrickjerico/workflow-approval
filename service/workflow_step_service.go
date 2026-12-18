@@ -1,6 +1,7 @@
 package service
 
 import (
+	"fmt"
 	"workflow-approval/model"
 	"workflow-approval/repository"
 
@@ -19,6 +20,11 @@ func NewWorkflowStepService(repo *repository.WorkflowStepRepo) *WorkflowStepServ
 
 func (s *WorkflowStepService) Create(w *model.WorkflowStep) error {
 
+	existing, _ := s.repo.GetWhere(map[string]interface{}{"workflow_id": w.WorkflowID, "level": w.Level})
+
+	if len(existing) > 0 {
+		return fmt.Errorf("workflow step for this workflow and level already exists")
+	}
 	return s.repo.Create(w)
 }
 

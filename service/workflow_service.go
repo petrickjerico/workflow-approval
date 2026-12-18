@@ -1,6 +1,7 @@
 package service
 
 import (
+	"fmt"
 	"workflow-approval/model"
 	"workflow-approval/repository"
 
@@ -18,6 +19,9 @@ func NewWorkflowService(repo *repository.WorkflowRepo) *WorkflowService {
 }
 
 func (s *WorkflowService) Create(r *model.Workflow) error {
+	if r.Name == "" {
+		return fmt.Errorf("workflow name cannot be empty")
+	}
 	return s.repo.Create(r)
 }
 

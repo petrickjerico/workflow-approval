@@ -1,10 +1,14 @@
 package model
 
-import "time"
+import (
+	"time"
+
+	"uuid"
+)
 
 type Workflow struct {
 	Model
-	ID        string `gorm:"primaryKey"`
-	Name      string `gorm:"not null"`
+	ID        uuid.UUID `gorm:"primaryKey"`
+	Name      string    `gorm:"not null"`
 	CreatedAt time.Time
 }

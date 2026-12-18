@@ -1,6 +1,10 @@
 package model
 
-import "time"
+import (
+	"time"
+
+	"uuid"
+)
 
 type RequestStatus string
 
@@ -12,8 +16,8 @@ const (
 
 type Request struct {
 	Model
-	ID          string `gorm:"primaryKey"`
-	WorkflowID  string `gorm:"not null"`
+	ID          uuid.UUID `gorm:"primaryKey"`
+	WorkflowID  uuid.UUID `gorm:"not null"`
 	CurrentStep uint
 	Status      RequestStatus `gorm:"type:enum('PENDING','APPROVED','REJECTED')"`
 	Amount      uint

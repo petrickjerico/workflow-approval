@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"workflow-approval/model"
 	"workflow-approval/service"
+
+	"uuid"
 )
 
 type WorkflowHandler struct {
@@ -58,9 +60,15 @@ func (h *WorkflowHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *WorkflowHandler) GetByID(w http.ResponseWriter, r *http.Request) {
-	id := r.URL.Query().Get("id")
-	if id == "" {
+	idStr := r.URL.Query().Get("id")
+	if idStr == "" {
 		http.Error(w, "missing id parameter", http.StatusBadRequest)
+		return
+	}
+
+	id, err := uuid.Parse(idStr)
+	if err != nil {
+		http.Error(w, "invalid id parameter", http.StatusBadRequest)
 		return
 	}
 

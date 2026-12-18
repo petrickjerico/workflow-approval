@@ -1,8 +1,9 @@
 package repository
 
 import (
-	"uuid"
 	"workflow-approval/model"
+
+	"uuid"
 
 	"gorm.io/gorm"
 )
@@ -16,7 +17,6 @@ func NewWorkflowRepository(db *gorm.DB) *WorkflowRepo {
 }
 
 func (r *WorkflowRepo) Create(workflow *model.Workflow) error {
-	workflow.ID = uuid.New().String()
 	result := r.db.Create(workflow)
 	return result.Error
 }
@@ -33,7 +33,7 @@ func (r *WorkflowRepo) GetWhere(condition map[string]interface{}) ([]model.Workf
 	return workflows, result.Error
 }
 
-func (r *WorkflowRepo) GetByID(id string) (*model.Workflow, error) {
+func (r *WorkflowRepo) GetByID(id uuid.UUID) (*model.Workflow, error) {
 	var workflow model.Workflow
 	result := r.db.First(&workflow, id)
 	if result.Error != nil {
@@ -47,7 +47,7 @@ func (r *WorkflowRepo) Save(workflow *model.Workflow) error {
 	return result.Error
 }
 
-func (r *WorkflowRepo) Delete(id string) error {
+func (r *WorkflowRepo) Delete(id uuid.UUID) error {
 	result := r.db.Delete(&model.Workflow{}, id)
 	return result.Error
 }

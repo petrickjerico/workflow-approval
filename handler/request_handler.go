@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
+	"uuid"
 	"workflow-approval/model"
 	"workflow-approval/service"
 )
@@ -45,9 +46,13 @@ func (h *RequestHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id := idStr
+	uuid, err := uuid.Parse(idStr)
+	if err != nil {
+		http.Error(w, "invalid id parameter", http.StatusBadRequest)
+		return
+	}
 
-	request, err := h.requestService.GetByID(id)
+	request, err := h.requestService.GetByID(uuid)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -71,7 +76,13 @@ func (h *RequestHandler) Approve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	request, err := h.requestService.Approve(id)
+	uuid, err := uuid.Parse(id)
+	if err != nil {
+		http.Error(w, "invalid id parameter", http.StatusBadRequest)
+		return
+	}
+
+	request, err := h.requestService.Approve(uuid)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -95,7 +106,13 @@ func (h *RequestHandler) Reject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	request, err := h.requestService.Reject(id)
+	uuid, err := uuid.Parse(id)
+	if err != nil {
+		http.Error(w, "invalid id parameter", http.StatusBadRequest)
+		return
+	}
+
+	request, err := h.requestService.Reject(uuid)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

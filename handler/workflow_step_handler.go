@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
+	"uuid"
 	"workflow-approval/model"
 	"workflow-approval/service"
 )
@@ -30,7 +31,7 @@ func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	workflowStep.WorkflowID = id
+	workflowStep.WorkflowID, _ = uuid.Parse(id)
 
 	if err := h.workflowStepService.Create(&workflowStep); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -55,7 +56,13 @@ func (h *WorkflowStepHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	workflowSteps, err := h.workflowStepService.GetAllByWorkflowID(id)
+	workflowID, err := uuid.Parse(id)
+	if err != nil {
+		http.Error(w, "invalid id parameter", http.StatusBadRequest)
+		return
+	}
+
+	workflowSteps, err := h.workflowStepService.GetAllByWorkflowID(workflowID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

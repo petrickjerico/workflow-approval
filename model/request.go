@@ -1,10 +1,20 @@
 package model
 
-type WorkflowRequest struct {
-	ID          string `json:"id"`
-	WorkflowID  string `json:"workflow_id"`
-	CurrentStep string `json:"current_step"`
-	Status      string `json:"status"`
-	Amount      string `json:"amount"`
-	CreatedAt   string `json:"created_at"`
+import "time"
+
+type RequestStatus string
+
+const (
+	RequestStatusPending  RequestStatus = "PENDING"
+	RequestStatusApproved RequestStatus = "APPROVED"
+	RequestStatusRejected RequestStatus = "REJECTED"
+)
+
+type Request struct {
+	ID          uint `gorm:"primaryKey"`
+	WorkflowID  uint
+	CurrentStep uint
+	Status      RequestStatus `gorm:"type:enum('PENDING','APPROVED','REJECTED')"`
+	Amount      uint
+	CreatedAt   time.Time
 }

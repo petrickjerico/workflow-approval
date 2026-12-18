@@ -1,9 +1,9 @@
 package model
 
 type WorkflowStep struct {
-	ID         string `json:"id"`
-	WorkflowID string `json:"workflow_id"`
-	Level      int    `json:"level"`
-	Actor      string `json:"actor"`
-	Conditions string `json:"conditions"`
+	ID         uint `gorm:"primaryKey"`
+	WorkflowID uint `gorm:"not null uniqueIndex:idx_workflow_level"`
+	Level      int  `gorm:"not null uniqueIndex:idx_workflow_level"`
+	Actor      string
+	Conditions interface{}
 }

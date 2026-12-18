@@ -16,12 +16,21 @@ func NewWorkflowStepHandler(workflowStepService *service.WorkflowStepService) *W
 }
 
 func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
+
+	id := r.URL.Query().Get("id")
+	if id == "" {
+		http.Error(w, "missing id parameter", http.StatusBadRequest)
+		return
+	}
+
 	var workflowStep model.WorkflowStep
 
 	if err := json.NewDecoder(r.Body).Decode(&workflowStep); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+
+	workflowStep.WorkflowID = id
 
 	if err := h.workflowStepService.Create(&workflowStep); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -40,7 +49,13 @@ func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *WorkflowStepHandler) GetAll(w http.ResponseWriter, r *http.Request) {
-	workflowSteps, err := h.workflowStepService.GetAll()
+	id := r.URL.Query().Get("id")
+	if id == "" {
+		http.Error(w, "missing id parameter", http.StatusBadRequest)
+		return
+	}
+
+	workflowSteps, err := h.workflowStepService.GetAllByWorkflowID(id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

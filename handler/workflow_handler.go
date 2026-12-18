@@ -3,7 +3,6 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"workflow-approval/model"
 	"workflow-approval/service"
 )
@@ -59,19 +58,13 @@ func (h *WorkflowHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *WorkflowHandler) GetByID(w http.ResponseWriter, r *http.Request) {
-	idStr := r.URL.Query().Get("id")
-	if idStr == "" {
+	id := r.URL.Query().Get("id")
+	if id == "" {
 		http.Error(w, "missing id parameter", http.StatusBadRequest)
 		return
 	}
 
-	id, err := strconv.ParseUint(idStr, 10, 32)
-	if err != nil {
-		http.Error(w, "invalid id parameter", http.StatusBadRequest)
-		return
-	}
-
-	workflow, err := h.workflowService.GetByID(uint(id))
+	workflow, err := h.workflowService.GetByID(id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

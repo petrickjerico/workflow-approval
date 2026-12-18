@@ -16,6 +16,7 @@ func NewWorkflowStepService(repo *repository.WorkflowStepRepo) *WorkflowStepServ
 }
 
 func (s *WorkflowStepService) Create(w *model.WorkflowStep) error {
+
 	return s.repo.Create(w)
 }
 
@@ -23,7 +24,11 @@ func (s *WorkflowStepService) GetAll() ([]model.WorkflowStep, error) {
 	return s.repo.GetAll()
 }
 
-func (s *WorkflowStepService) GetByID(id uint) (*model.WorkflowStep, error) {
+func (s *WorkflowStepService) GetAllByWorkflowID(workflowID string) ([]model.WorkflowStep, error) {
+	return s.repo.GetWhere(map[string]interface{}{"workflow_id": workflowID})
+}
+
+func (s *WorkflowStepService) GetByID(id string) (*model.WorkflowStep, error) {
 	return s.repo.GetByID(id)
 }
 
@@ -31,6 +36,6 @@ func (s *WorkflowStepService) Save(w *model.WorkflowStep) error {
 	return s.repo.Save(w)
 }
 
-func (s *WorkflowStepService) Delete(id uint) error {
+func (s *WorkflowStepService) Delete(id string) error {
 	return s.repo.Delete(id)
 }

@@ -3,7 +3,6 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"workflow-approval/model"
 	"workflow-approval/service"
 )
@@ -46,13 +45,9 @@ func (h *RequestHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id, err := strconv.Atoi(idStr)
-	if err != nil {
-		http.Error(w, "invalid id parameter", http.StatusBadRequest)
-		return
-	}
+	id := idStr
 
-	request, err := h.requestService.GetByID(uint(id))
+	request, err := h.requestService.GetByID(id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -70,19 +65,13 @@ func (h *RequestHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *RequestHandler) Approve(w http.ResponseWriter, r *http.Request) {
-	idStr := r.URL.Query().Get("id")
-	if idStr == "" {
+	id := r.URL.Query().Get("id")
+	if id == "" {
 		http.Error(w, "missing id parameter", http.StatusBadRequest)
 		return
 	}
 
-	id, err := strconv.Atoi(idStr)
-	if err != nil {
-		http.Error(w, "invalid id parameter", http.StatusBadRequest)
-		return
-	}
-
-	request, err := h.requestService.Approve(uint(id))
+	request, err := h.requestService.Approve(id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -100,19 +89,13 @@ func (h *RequestHandler) Approve(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *RequestHandler) Reject(w http.ResponseWriter, r *http.Request) {
-	idStr := r.URL.Query().Get("id")
-	if idStr == "" {
+	id := r.URL.Query().Get("id")
+	if id == "" {
 		http.Error(w, "missing id parameter", http.StatusBadRequest)
 		return
 	}
 
-	id, err := strconv.Atoi(idStr)
-	if err != nil {
-		http.Error(w, "invalid id parameter", http.StatusBadRequest)
-		return
-	}
-
-	request, err := h.requestService.Reject(uint(id))
+	request, err := h.requestService.Reject(id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

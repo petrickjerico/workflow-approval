@@ -1,6 +1,6 @@
 module workflow-approval
 
-go 1.26.0
+go 1.27.0
 
 require (
 	gorm.io/driver/mysql v1.6.0

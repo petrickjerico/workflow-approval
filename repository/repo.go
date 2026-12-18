@@ -4,8 +4,9 @@ import "workflow-approval/model"
 
 type Repository interface {
 	Create(item *model.Model) error
-	FindAll() ([]model.Model, error)
-	FindByID(id uint) (*model.Model, error)
+	GetAll() ([]model.Model, error)
+	GetWhere(condition map[string]interface{}) ([]model.Model, error)
+	GetByID(id string) (*model.Model, error)
 	Update(item *model.Model) error
-	Delete(id uint) error
+	Delete(id string) error
 }

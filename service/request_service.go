@@ -1,12 +1,9 @@
 package service
 
 import (
-	"errors"
 	"fmt"
 	"workflow-approval/model"
 	"workflow-approval/repository"
-
-	"gorm.io/gorm"
 )
 
 type RequestService struct {
@@ -28,14 +25,7 @@ func (s *RequestService) Create(r *model.RequestDTO) (*model.Request, error) {
 		return nil, fmt.Errorf("request amount must be greater than 0")
 	}
 
-	createdModel, err := s.repo.Create(r.ToModel())
-	if errors.Is(err, gorm.ErrForeignKeyViolated) {
-		return nil, fmt.Errorf("workflow id %s does not exist", r.WorkflowID)
-	} else if err != nil {
-		return nil, err
-	}
-
-	return createdModel, nil
+	return s.repo.Create(r.ToModel())
 }
 
 func (s *RequestService) GetAll() ([]model.Request, error) {

@@ -1,12 +1,9 @@
 package service
 
 import (
-	"errors"
 	"fmt"
 	"workflow-approval/model"
 	"workflow-approval/repository"
-
-	"gorm.io/gorm"
 )
 
 type WorkflowStepService struct {
@@ -26,14 +23,7 @@ func (s *WorkflowStepService) Create(w *model.WorkflowStepDTO) (*model.WorkflowS
 		return nil, fmt.Errorf("workflow step for this workflow and level already exists")
 	}
 
-	createdModel, err := s.repo.Create(w.ToModel())
-	if errors.Is(err, gorm.ErrForeignKeyViolated) {
-		return nil, fmt.Errorf("workflow id %s does not exist", w.WorkflowID)
-	} else if err != nil {
-		return nil, err
-	}
-
-	return createdModel, nil
+	return s.repo.Create(w.ToModel())
 }
 
 func (s *WorkflowStepService) GetAll() ([]model.WorkflowStep, error) {

@@ -2,9 +2,13 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
 	"workflow-approval/model"
 	"workflow-approval/service"
+
+	"gorm.io/gorm"
 )
 
 type WorkflowStepHandler struct {
@@ -39,7 +43,11 @@ func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	workflowStep, err := h.workflowStepService.Create(&workflowStepDTO)
-	if err != nil {
+	if errors.Is(err, gorm.ErrForeignKeyViolated) {
+		errMsg := fmt.Errorf("workflow id %s does not exist", workflowStepDTO.WorkflowID).Error()
+		RespondWithJSON(w, http.StatusNotFound, struct{}{}, &errMsg)
+		return
+	} else if err != nil {
 		errMsg := err.Error()
 		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return

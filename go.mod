@@ -3,6 +3,7 @@ module workflow-approval
 go 1.27.0
 
 require (
+	github.com/DATA-DOG/go-sqlmock v1.5.2
 	github.com/joho/godotenv v1.5.1
 	github.com/stretchr/testify v1.12.1
 	gorm.io/driver/mysql v1.6.0

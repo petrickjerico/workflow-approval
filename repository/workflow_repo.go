@@ -36,7 +36,7 @@ func (r *WorkflowRepo) GetWhere(condition map[string]interface{}) ([]model.Workf
 
 func (r *WorkflowRepo) GetByID(id string) (*model.Workflow, error) {
 	var workflow model.Workflow
-	result := r.db.First(&workflow, id)
+	result := r.db.First(&workflow, "id = ?", id)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -49,6 +49,6 @@ func (r *WorkflowRepo) Save(workflow *model.Workflow) error {
 }
 
 func (r *WorkflowRepo) Delete(id string) error {
-	result := r.db.Delete(&model.Workflow{}, id)
+	result := r.db.Delete(&model.Workflow{}, "id = ?", id)
 	return result.Error
 }

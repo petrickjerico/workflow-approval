@@ -38,7 +38,7 @@ func (r *RequestRepo) GetWhere(condition map[string]interface{}) ([]model.Reques
 
 func (r *RequestRepo) GetByID(id string) (*model.Request, error) {
 	var request model.Request
-	result := r.db.First(&request, id)
+	result := r.db.First(&request, "id = ?", id)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -51,6 +51,6 @@ func (r *RequestRepo) Save(request *model.Request) error {
 }
 
 func (r *RequestRepo) Delete(id string) error {
-	result := r.db.Delete(&model.Request{}, id)
+	result := r.db.Delete(&model.Request{}, "id = ?", id)
 	return result.Error
 }

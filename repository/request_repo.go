@@ -18,8 +18,12 @@ func NewRequestRepository(db *gorm.DB) *RequestRepo {
 
 func (r *RequestRepo) Create(request *model.Request) (*model.Request, error) {
 	request.ID = uuid.New().String()
-	request.CurrentStep = 1
-	request.Status = model.RequestStatusPending
+	if request.CurrentStep == 0 {
+		request.CurrentStep = 1
+	}
+	if request.Status == "" {
+		request.Status = model.RequestStatusPending
+	}
 	result := r.db.Create(request)
 	return request, result.Error
 }

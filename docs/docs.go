@@ -842,7 +842,7 @@ const docTemplate = `{
                 },
                 "conditions": {
                     "type": "string",
-                    "example": "{\"min_amount\":\"1000000\"}"
+                    "example": "{\"min_amount\":1000000}"
                 },
                 "id": {
                     "type": "string",

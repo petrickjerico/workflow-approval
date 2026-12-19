@@ -64,6 +64,25 @@ func requestRepoRows(id string, status model.RequestStatus, amount int64) *sqlmo
 }
 
 func TestRequestRepoCreate(t *testing.T) {
+	t.Run("preserves approved status", func(t *testing.T) {
+		repo, mock := newTestRequestRepo(t)
+		mock.ExpectBegin()
+		mock.ExpectExec(regexp.QuoteMeta("INSERT INTO `requests`")).
+			WithArgs(sqlmock.AnyArg(), "workflow-1", uint(2), "APPROVED", uint(150), sqlmock.AnyArg()).
+			WillReturnResult(sqlmock.NewResult(1, 1))
+		mock.ExpectCommit()
+
+		request, err := repo.Create(&model.Request{
+			WorkflowID: "workflow-1", CurrentStep: 2, Status: model.RequestStatusApproved, Amount: 150,
+		})
+		if err != nil {
+			t.Fatalf("Create() error = %v", err)
+		}
+		if request.Status != model.RequestStatusApproved || request.CurrentStep != 2 {
+			t.Errorf("Create() = %+v, want approved request at level 2", request)
+		}
+	})
+
 	t.Run("success", func(t *testing.T) {
 		repo, mock := newTestRequestRepo(t)
 		mock.ExpectBegin()

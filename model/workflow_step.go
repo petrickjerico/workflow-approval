@@ -6,7 +6,7 @@ type WorkflowStep struct {
 	WorkflowID string                 `json:"workflow_id" gorm:"type:varchar(36);not null;uniqueIndex:idx_workflow_level" example:"9876a5432-b1c4-5678-90ab-cdef12345678"`
 	Level      uint                   `json:"level" gorm:"not null;uniqueIndex:idx_workflow_level" example:"1"`
 	Actor      string                 `json:"actor" example:"Manager"`
-	Conditions map[string]interface{} `json:"conditions" gorm:"serializer:json" swaggertype:"string" example:"{\"min_amount\":\"1000000\"}"`
+	Conditions map[string]interface{} `json:"conditions" gorm:"serializer:json" swaggertype:"string" example:"{\"min_amount\":1000000}"`
 	Workflow   Workflow               `gorm:"foreignKey:WorkflowID" swaggerignore:"true"`
 }
 
@@ -15,7 +15,7 @@ type WorkflowStepDTO struct {
 	WorkflowID string                 `json:"workflow_id" example:"9876a5432-b1c4-5678-90ab-cdef12345678"`
 	Level      uint                   `json:"level" example:"1"`
 	Actor      string                 `json:"actor" example:"Manager"`
-	Conditions map[string]interface{} `json:"conditions" swaggertype:"object" example:"{\"min_amount\":\"1000000\"}"`
+	Conditions map[string]interface{} `json:"conditions" swaggertype:"object" example:"{\"min_amount\":1000000}"`
 }
 
 func (w *WorkflowStepDTO) ToModel() *WorkflowStep {

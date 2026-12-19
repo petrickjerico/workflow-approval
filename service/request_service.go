@@ -2,6 +2,7 @@ package service
 
 import (
 	"fmt"
+	"math/big"
 	"sort"
 	"sync"
 	"workflow-approval/model"
@@ -41,13 +42,41 @@ func (s *RequestService) Create(r *model.RequestDTO) (*model.Request, error) {
 		return workflowSteps[i].Level < workflowSteps[j].Level
 	})
 
-	step := 1
-	for step+1 < len(workflowSteps) && r.Amount > workflowSteps[step].Conditions["minAmount"].(uint) {
-		step++
-		r.CurrentStep = workflowSteps[step].Level
+	amount := new(big.Float).SetUint64(uint64(r.Amount))
+	currentStep := r.CurrentStep
+	status := model.RequestStatusPending
+
+	for step := 0; step+1 < len(workflowSteps); step++ {
+		minimum, ok := workflowSteps[step].Conditions["min_amount"].(float64)
+		if !ok {
+			return nil, fmt.Errorf("workflow step %d must have a numeric min_amount", workflowSteps[step].Level)
+		}
+		if amount.Cmp(new(big.Float).SetFloat64(minimum)) < 0 {
+			break
+		}
+		currentStep = workflowSteps[step+1].Level
 	}
 
-	return s.requestRepo.Create(r.ToModel())
+	if len(workflowSteps) > 0 && currentStep == workflowSteps[len(workflowSteps)-1].Level {
+		lastStep := workflowSteps[len(workflowSteps)-1]
+		minimumValue, exists := lastStep.Conditions["min_amount"]
+		if !exists {
+			status = model.RequestStatusApproved
+		} else {
+			lastMinimum, ok := minimumValue.(float64)
+			if !ok {
+				return nil, fmt.Errorf("workflow step %d must have a numeric min_amount", lastStep.Level)
+			}
+			if amount.Cmp(new(big.Float).SetFloat64(lastMinimum)) >= 0 {
+				status = model.RequestStatusApproved
+			}
+		}
+	}
+
+	r.CurrentStep = currentStep
+	request := r.ToModel()
+	request.Status = status
+	return s.requestRepo.Create(request)
 }
 
 func (s *RequestService) GetAll() ([]model.Request, error) {

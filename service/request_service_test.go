@@ -61,12 +61,16 @@ func newRequestServiceWithMatcher(t *testing.T, matcher sqlmock.QueryMatcher) (*
 }
 
 func expectRequestByID(mock sqlmock.Sqlmock, id, status string, amount int64) *sqlmock.ExpectedQuery {
+	return expectRequestByIDAtStep(mock, id, status, amount, 1)
+}
+
+func expectRequestByIDAtStep(mock sqlmock.Sqlmock, id, status string, amount int64, currentStep uint) *sqlmock.ExpectedQuery {
 	return mock.ExpectQuery(regexp.QuoteMeta(requestSelectByID)).
 		WithArgs(id, 1).
 		WillReturnRows(sqlmock.NewRows(requestColumns).AddRow(
 			id,
 			"workflow-1",
-			1,
+			currentStep,
 			status,
 			amount,
 			time.Date(2026, time.December, 19, 0, 0, 0, 0, time.UTC),
@@ -91,7 +95,6 @@ func TestRequestServiceCreate(t *testing.T) {
 		{name: "current step must be one", currentStep: 0, amount: 100, wantErr: "current step must be 1 or null for new request"},
 		{name: "current step cannot exceed one", currentStep: 2, amount: 100, wantErr: "current step must be 1 or null for new request"},
 		{name: "amount must be positive", currentStep: 1, amount: 0, wantErr: "request amount must be greater than 0"},
-		{name: "valid request", currentStep: 1, amount: 100},
 	}
 
 	for _, tt := range tests {
@@ -178,6 +181,124 @@ func TestRequestServiceCRUD(t *testing.T) {
 	}
 }
 
+func TestRequestServiceCreateAdvancesWorkflowLevels(t *testing.T) {
+	type stepRow struct {
+		level      uint
+		conditions string
+	}
+	type testCase struct {
+		name       string
+		amount     uint
+		steps      []stepRow
+		wantStep   uint
+		wantStatus model.RequestStatus
+	}
+	steps := []stepRow{
+		{3, `{"min_amount":300}`},
+		{1, `{"min_amount":100}`},
+		{2, `{"min_amount":200}`},
+	}
+	tests := []testCase{
+		{name: "single step auto-approved", amount: 100, steps: []stepRow{{1, `{}`}}, wantStep: 1, wantStatus: model.RequestStatusApproved},
+		{name: "single step below threshold stays pending", amount: 100, steps: []stepRow{{1, `{"min_amount":1000}`}}, wantStep: 1, wantStatus: model.RequestStatusPending},
+		{name: "single step equal to threshold auto-approves", amount: 100, steps: []stepRow{{1, `{"min_amount":100}`}}, wantStep: 1, wantStatus: model.RequestStatusApproved},
+		{name: "missing final threshold auto-approves", amount: 100, steps: []stepRow{{1, `{"min_amount":100}`}, {2, `{}`}}, wantStep: 2, wantStatus: model.RequestStatusApproved},
+		{name: "missing final threshold auto-approves above previous threshold", amount: 201, steps: []stepRow{{1, `{"min_amount":100}`}, {2, `{}`}}, wantStep: 2, wantStatus: model.RequestStatusApproved},
+		{name: "below first threshold", amount: 99, steps: steps, wantStep: 1, wantStatus: model.RequestStatusPending},
+		{name: "equal to first threshold", amount: 100, steps: steps, wantStep: 2, wantStatus: model.RequestStatusPending},
+		{name: "above first threshold", amount: 101, steps: steps, wantStep: 2, wantStatus: model.RequestStatusPending},
+		{name: "equal to second threshold", amount: 200, steps: steps, wantStep: 3, wantStatus: model.RequestStatusPending},
+		{name: "highest level below its threshold", amount: 201, steps: steps, wantStep: 3, wantStatus: model.RequestStatusPending},
+		{name: "equal to highest threshold", amount: 300, steps: steps, wantStep: 3, wantStatus: model.RequestStatusApproved},
+		{name: "above highest threshold", amount: 301, steps: steps, wantStep: 3, wantStatus: model.RequestStatusApproved},
+	}
+	largeAmount := uint64(9007199254740993)
+	if uint64(uint(largeAmount)) == largeAmount {
+		tests = append(tests, testCase{
+			name: "large amount above threshold", amount: uint(largeAmount),
+			steps:      []stepRow{{1, `{"min_amount":9007199254740992}`}, {2, `{"min_amount":9007199254740992}`}},
+			wantStep:   2,
+			wantStatus: model.RequestStatusApproved,
+		})
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			requestService, mock := newRequestService(t)
+			rows := sqlmock.NewRows([]string{"id", "workflow_id", "level", "actor", "conditions"})
+			for _, step := range tt.steps {
+				rows.AddRow("step", "workflow-1", step.level, "actor", step.conditions)
+			}
+			mock.ExpectQuery(regexp.QuoteMeta("SELECT * FROM `workflow_steps` WHERE `workflow_steps`.`workflow_id` = ?")).
+				WithArgs("workflow-1").
+				WillReturnRows(rows)
+			mock.ExpectBegin()
+			mock.ExpectExec(regexp.QuoteMeta("INSERT INTO `requests`")).
+				WithArgs(sqlmock.AnyArg(), "workflow-1", tt.wantStep, string(tt.wantStatus), tt.amount, sqlmock.AnyArg()).
+				WillReturnResult(sqlmock.NewResult(1, 1))
+			mock.ExpectCommit()
+
+			request, err := requestService.Create(&model.RequestDTO{
+				WorkflowID: "workflow-1", CurrentStep: 1, Amount: tt.amount,
+			})
+			if err != nil {
+				t.Fatalf("Create() error = %v", err)
+			}
+			if request == nil || request.CurrentStep != tt.wantStep || request.Status != tt.wantStatus {
+				t.Errorf("Create() = %+v, want %s request at level %d", request, tt.wantStatus, tt.wantStep)
+			}
+		})
+	}
+}
+
+func TestRequestServiceCreateMissingIntermediateThreshold(t *testing.T) {
+	requestService, mock := newRequestService(t)
+	rows := sqlmock.NewRows([]string{"id", "workflow_id", "level", "actor", "conditions"}).
+		AddRow("step-1", "workflow-1", 1, "actor", `{}`).
+		AddRow("step-2", "workflow-1", 2, "actor", `{}`)
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT * FROM `workflow_steps` WHERE `workflow_steps`.`workflow_id` = ?")).
+		WithArgs("workflow-1").
+		WillReturnRows(rows)
+
+	dto := &model.RequestDTO{WorkflowID: "workflow-1", CurrentStep: 1, Amount: 100}
+	request, err := requestService.Create(dto)
+	if err == nil || err.Error() != "workflow step 1 must have a numeric min_amount" || request != nil {
+		t.Errorf("Create() = %+v, %v; want nil request and threshold error", request, err)
+	}
+	if dto.CurrentStep != 1 {
+		t.Errorf("Create() changed DTO step to %d on error, want 1", dto.CurrentStep)
+	}
+}
+
+func TestRequestServiceCreateInvalidFinalThreshold(t *testing.T) {
+	for _, tt := range []struct {
+		name       string
+		conditions string
+	}{
+		{name: "non-numeric", conditions: `{"min_amount":"200"}`},
+		{name: "null", conditions: `{"min_amount":null}`},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			requestService, mock := newRequestService(t)
+			rows := sqlmock.NewRows([]string{"id", "workflow_id", "level", "actor", "conditions"}).
+				AddRow("step-1", "workflow-1", 1, "actor", `{"min_amount":100}`).
+				AddRow("step-2", "workflow-1", 2, "actor", tt.conditions)
+			mock.ExpectQuery(regexp.QuoteMeta("SELECT * FROM `workflow_steps` WHERE `workflow_steps`.`workflow_id` = ?")).
+				WithArgs("workflow-1").
+				WillReturnRows(rows)
+
+			dto := &model.RequestDTO{WorkflowID: "workflow-1", CurrentStep: 1, Amount: 201}
+			request, err := requestService.Create(dto)
+			if err == nil || err.Error() != "workflow step 2 must have a numeric min_amount" || request != nil {
+				t.Errorf("Create() = %+v, %v; want nil request and threshold error", request, err)
+			}
+			if dto.CurrentStep != 1 {
+				t.Errorf("Create() changed DTO step to %d on error, want 1", dto.CurrentStep)
+			}
+		})
+	}
+}
+
 func TestRequestServiceApprove(t *testing.T) {
 	requestService, mock := newRequestService(t)
 
@@ -227,6 +348,9 @@ func TestRequestServiceReject(t *testing.T) {
 
 func TestRequestServiceCreateRepositoryError(t *testing.T) {
 	requestService, mock := newRequestService(t)
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT * FROM `workflow_steps` WHERE `workflow_steps`.`workflow_id` = ?")).
+		WithArgs("workflow-1").
+		WillReturnRows(sqlmock.NewRows([]string{"id", "workflow_id", "level", "actor", "conditions"}))
 	mock.ExpectBegin()
 	mock.ExpectExec(regexp.QuoteMeta("INSERT INTO `requests`")).
 		WillReturnError(errors.New("database insert failed"))

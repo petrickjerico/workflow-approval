@@ -11,17 +11,14 @@ import (
 )
 
 type WorkflowHandler struct {
-	workflowService   *service.WorkflowService
-	aggregatorService *service.AggregatorService
+	workflowService *service.WorkflowService
 }
 
 func NewWorkflowHandler(
 	workflowService *service.WorkflowService,
-	aggregatorService *service.AggregatorService,
 ) *WorkflowHandler {
 	return &WorkflowHandler{
-		workflowService:   workflowService,
-		aggregatorService: aggregatorService,
+		workflowService: workflowService,
 	}
 }
 

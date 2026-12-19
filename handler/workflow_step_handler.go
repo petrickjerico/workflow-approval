@@ -14,16 +14,13 @@ import (
 
 type WorkflowStepHandler struct {
 	workflowStepService *service.WorkflowStepService
-	aggregatorService   *service.AggregatorService
 }
 
 func NewWorkflowStepHandler(
 	workflowStepService *service.WorkflowStepService,
-	aggregatorService *service.AggregatorService,
 ) *WorkflowStepHandler {
 	return &WorkflowStepHandler{
 		workflowStepService: workflowStepService,
-		aggregatorService:   aggregatorService,
 	}
 }
 

@@ -10,7 +10,7 @@ import (
 )
 
 func newTestWorkflowHandler() *WorkflowHandler {
-	return NewWorkflowHandler(service.NewWorkflowService(nil), service.NewAggregatorService(nil, nil, nil))
+	return NewWorkflowHandler(service.NewWorkflowService(nil))
 }
 
 func TestWorkflowHandlerCreate(t *testing.T) {

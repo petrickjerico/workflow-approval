@@ -10,7 +10,7 @@ import (
 )
 
 func newTestRequestHandler() *RequestHandler {
-	return NewRequestHandler(service.NewRequestService(nil), service.NewAggregatorService(nil, nil, nil))
+	return NewRequestHandler(service.NewRequestService(nil))
 }
 
 func TestRequestHandlerCreate(t *testing.T) {

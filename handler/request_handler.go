@@ -13,17 +13,14 @@ import (
 )
 
 type RequestHandler struct {
-	requestService    *service.RequestService
-	aggregatorService *service.AggregatorService
+	requestService *service.RequestService
 }
 
 func NewRequestHandler(
 	requestService *service.RequestService,
-	aggregatorService *service.AggregatorService,
 ) *RequestHandler {
 	return &RequestHandler{
-		requestService:    requestService,
-		aggregatorService: aggregatorService,
+		requestService: requestService,
 	}
 }
 

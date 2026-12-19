@@ -26,8 +26,8 @@ func main() {
 
 	mux.HandleFunc("POST /requests", requestHandler.Create)
 	mux.HandleFunc("GET /requests/{id}", requestHandler.GetByID)
-	mux.HandleFunc("POST /requests/approve", requestHandler.Approve)
-	mux.HandleFunc("POST /requests/reject", requestHandler.Reject)
+	mux.HandleFunc("POST /requests/{id}/approve", requestHandler.Approve)
+	mux.HandleFunc("POST /requests/{id}/reject", requestHandler.Reject)
 
 	srv := &http.Server{
 		Addr:    ":8080",

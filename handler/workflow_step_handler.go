@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"uuid"
 	"workflow-approval/model"
 	"workflow-approval/service"
 
@@ -29,9 +30,10 @@ func NewWorkflowStepHandler(
 func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var workflowStepDTO model.WorkflowStepDTO
 
-	id := r.URL.Query().Get("id")
-	if id == "" {
-		errMsg := "missing id parameter"
+	id := r.PathValue("id")
+
+	if _, err := uuid.Parse(id); err != nil {
+		errMsg := "invalid uuid for id parameter"
 		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
@@ -57,9 +59,10 @@ func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *WorkflowStepHandler) GetAll(w http.ResponseWriter, r *http.Request) {
-	id := r.URL.Query().Get("id")
-	if id == "" {
-		errMsg := "missing id parameter"
+	id := r.PathValue("id")
+
+	if _, err := uuid.Parse(id); err != nil {
+		errMsg := "invalid uuid for id parameter"
 		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}

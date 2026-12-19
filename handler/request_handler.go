@@ -51,12 +51,7 @@ func (h *RequestHandler) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *RequestHandler) GetByID(w http.ResponseWriter, r *http.Request) {
-	id := r.URL.Query().Get("id")
-	if id == "" {
-		errMsg := "missing id parameter"
-		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
-		return
-	}
+	id := r.PathValue("id")
 
 	if _, err := uuid.Parse(id); err != nil {
 		errMsg := "invalid uuid for id parameter"
@@ -75,12 +70,7 @@ func (h *RequestHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *RequestHandler) Approve(w http.ResponseWriter, r *http.Request) {
-	id := r.URL.Query().Get("id")
-	if id == "" {
-		errMsg := "missing id parameter"
-		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
-		return
-	}
+	id := r.PathValue("id")
 
 	if _, err := uuid.Parse(id); err != nil {
 		errMsg := "invalid uuid for id parameter"
@@ -99,12 +89,7 @@ func (h *RequestHandler) Approve(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *RequestHandler) Reject(w http.ResponseWriter, r *http.Request) {
-	id := r.URL.Query().Get("id")
-	if id == "" {
-		errMsg := "missing id parameter"
-		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
-		return
-	}
+	id := r.PathValue("id")
 
 	if _, err := uuid.Parse(id); err != nil {
 		errMsg := "invalid uuid for id parameter"

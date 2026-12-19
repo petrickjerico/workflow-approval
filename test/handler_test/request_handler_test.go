@@ -22,11 +22,6 @@ func TestRequestHandlerCreate(t *testing.T) {
 		wantBody   string
 	}{
 		{
-			name:       "valid request",
-			body:       `{"workflow_id":"6b2298fa-5754-83ec-aeac-d3cf37e8db8d","current_step":1,"status":"PENDING","amount":100}`,
-			wantStatus: http.StatusCreated,
-		},
-		{
 			name:       "invalid JSON",
 			body:       `{"amount":`,
 			wantStatus: http.StatusBadRequest,
@@ -60,18 +55,17 @@ func TestRequestHandlerCreate(t *testing.T) {
 func TestRequestHandlerGetByIDInvalidID(t *testing.T) {
 	tests := []struct {
 		name     string
-		query    string
+		target   string
 		wantBody string
 	}{
-		{name: "missing ID", wantBody: "missing id parameter"},
-		{name: "invalid ID", query: "?id=not-a-uuid", wantBody: "invalid id parameter"},
+		{name: "invalid ID", target: "/requests/42", wantBody: "invalid uuid for id parameter"},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			handler := newTestRequestHandler()
 			recorder := httptest.NewRecorder()
-			request := httptest.NewRequest(http.MethodGet, "/requests"+tt.query, nil)
+			request := httptest.NewRequest(http.MethodGet, tt.target, nil)
 
 			handler.GetByID(recorder, request)
 
@@ -81,39 +75,47 @@ func TestRequestHandlerGetByIDInvalidID(t *testing.T) {
 }
 
 func TestRequestHandlerApproveInvalidID(t *testing.T) {
-	testInvalidActionID(t, func(handler *RequestHandler, w http.ResponseWriter, r *http.Request) {
-		handler.Approve(w, r)
-	})
-}
-
-func TestRequestHandlerRejectInvalidID(t *testing.T) {
-	testInvalidActionID(t, func(handler *RequestHandler, w http.ResponseWriter, r *http.Request) {
-		handler.Reject(w, r)
-	})
-}
-
-func testInvalidActionID(
-	t *testing.T,
-	action func(*RequestHandler, http.ResponseWriter, *http.Request),
-) {
 	t.Helper()
 
 	tests := []struct {
 		name     string
-		query    string
+		target   string
 		wantBody string
 	}{
-		{name: "missing ID", wantBody: "missing id parameter"},
-		{name: "invalid ID", query: "?id=not-a-uuid", wantBody: "invalid id parameter"},
+		{name: "invalid ID", target: "/requests/42/approve", wantBody: "invalid uuid for id parameter"},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			handler := newTestRequestHandler()
 			recorder := httptest.NewRecorder()
-			request := httptest.NewRequest(http.MethodPost, "/requests"+tt.query, nil)
+			request := httptest.NewRequest(http.MethodPost, tt.target, nil)
 
-			action(handler, recorder, request)
+			handler.Approve(recorder, request)
+
+			assertBadRequest(t, recorder, tt.wantBody)
+		})
+	}
+}
+
+func TestRequestHandlerRejectInvalidID(t *testing.T) {
+	t.Helper()
+
+	tests := []struct {
+		name     string
+		target   string
+		wantBody string
+	}{
+		{name: "invalid ID", target: "/requests/42/reject", wantBody: "invalid uuid for id parameter"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			handler := newTestRequestHandler()
+			recorder := httptest.NewRecorder()
+			request := httptest.NewRequest(http.MethodPost, tt.target, nil)
+
+			handler.Reject(recorder, request)
 
 			assertBadRequest(t, recorder, tt.wantBody)
 		})

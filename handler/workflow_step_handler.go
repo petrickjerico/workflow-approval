@@ -53,6 +53,8 @@ func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	workflowStepDTO.WorkflowID = id
+
 	workflowStep, err := h.workflowStepService.Create(&workflowStepDTO)
 	if errors.Is(err, gorm.ErrForeignKeyViolated) {
 		errMsg := fmt.Errorf("workflow id %s does not exist", workflowStepDTO.WorkflowID).Error()

@@ -3,6 +3,7 @@ package service_test
 import (
 	"errors"
 	"regexp"
+	"sync"
 	"testing"
 	"time"
 
@@ -23,8 +24,13 @@ var requestColumns = []string{"id", "workflow_id", "current_step", "status", "am
 
 func newRequestService(t *testing.T) (*service.RequestService, sqlmock.Sqlmock) {
 	t.Helper()
+	return newRequestServiceWithMatcher(t, sqlmock.QueryMatcherRegexp)
+}
 
-	sqlDB, mock, err := sqlmock.New()
+func newRequestServiceWithMatcher(t *testing.T, matcher sqlmock.QueryMatcher) (*service.RequestService, sqlmock.Sqlmock) {
+	t.Helper()
+
+	sqlDB, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(matcher))
 	if err != nil {
 		t.Fatalf("create SQL mock: %v", err)
 	}
@@ -54,8 +60,8 @@ func newRequestService(t *testing.T) (*service.RequestService, sqlmock.Sqlmock) 
 	return service.NewRequestService(repository.NewRequestRepository(db)), mock
 }
 
-func expectRequestByID(mock sqlmock.Sqlmock, id, status string, amount int64) {
-	mock.ExpectQuery(regexp.QuoteMeta(requestSelectByID)).
+func expectRequestByID(mock sqlmock.Sqlmock, id, status string, amount int64) *sqlmock.ExpectedQuery {
+	return mock.ExpectQuery(regexp.QuoteMeta(requestSelectByID)).
 		WithArgs(id, 1).
 		WillReturnRows(sqlmock.NewRows(requestColumns).AddRow(
 			id,
@@ -186,8 +192,8 @@ func TestRequestServiceApprove(t *testing.T) {
 	}
 
 	expectRequestByID(mock, "request-1", "APPROVED", 100)
-	if _, err := requestService.Approve("request-1"); err == nil || err.Error() != "request is already approved" {
-		t.Errorf("second Approve() error = %v, want already-approved error", err)
+	if _, err := requestService.Approve("request-1"); err == nil || err.Error() != "request is not pending" {
+		t.Errorf("second Approve() error = %v, want not-pending error", err)
 	}
 
 	mock.ExpectQuery(regexp.QuoteMeta(requestSelectByID)).
@@ -233,5 +239,185 @@ func TestRequestServiceCreateRepositoryError(t *testing.T) {
 	})
 	if err == nil || err.Error() != "database insert failed" {
 		t.Fatalf("Create() error = %v, want database insert error", err)
+	}
+}
+
+func TestRequestServiceConcurrentApprove(t *testing.T) {
+	requestService, mock := newRequestService(t)
+
+	expectRequestByID(mock, "request-1", "PENDING", 100).WillDelayFor(50 * time.Millisecond)
+	expectRequestUpdate(mock, "APPROVED")
+	for i := 0; i < 4; i++ {
+		expectRequestByID(mock, "request-1", "APPROVED", 100)
+	}
+
+	var ready, wg sync.WaitGroup
+	results := make([]struct {
+		err      error
+		approved bool
+	}, 5)
+	ready.Add(len(results))
+	wg.Add(len(results))
+	start := make(chan struct{})
+
+	for i := range results {
+		go func(idx int) {
+			defer wg.Done()
+			ready.Done()
+			<-start
+			request, err := requestService.Approve("request-1")
+			results[idx].err = err
+			results[idx].approved = request != nil && request.Status == model.RequestStatusApproved
+		}(i)
+	}
+	ready.Wait()
+	close(start)
+	wg.Wait()
+
+	successes := 0
+	for i, result := range results {
+		if result.err == nil {
+			successes++
+			if !result.approved {
+				t.Errorf("Approve() call %d succeeded without an approved request", i)
+			}
+		} else if result.err.Error() != "request is not pending" {
+			t.Errorf("Approve() call %d error = %v, want not-pending error", i, result.err)
+		}
+	}
+	if successes != 1 {
+		t.Errorf("Concurrent Approve() had %d successful calls, want 1", successes)
+	}
+}
+
+func TestRequestServiceConcurrentReject(t *testing.T) {
+	requestService, mock := newRequestService(t)
+
+	expectRequestByID(mock, "request-1", "PENDING", 100).WillDelayFor(50 * time.Millisecond)
+	expectRequestUpdate(mock, "REJECTED")
+	for i := 0; i < 4; i++ {
+		expectRequestByID(mock, "request-1", "REJECTED", 100)
+	}
+
+	var ready, wg sync.WaitGroup
+	results := make([]struct {
+		err      error
+		rejected bool
+	}, 5)
+	ready.Add(len(results))
+	wg.Add(len(results))
+	start := make(chan struct{})
+
+	for i := range results {
+		go func(idx int) {
+			defer wg.Done()
+			ready.Done()
+			<-start
+			request, err := requestService.Reject("request-1")
+			results[idx].err = err
+			results[idx].rejected = request != nil && request.Status == model.RequestStatusRejected
+		}(i)
+	}
+	ready.Wait()
+	close(start)
+	wg.Wait()
+
+	successes := 0
+	for i, result := range results {
+		if result.err == nil {
+			successes++
+			if !result.rejected {
+				t.Errorf("Reject() call %d succeeded without a rejected request", i)
+			}
+		} else if result.err.Error() != "request is not pending" {
+			t.Errorf("Reject() call %d error = %v, want not-pending error", i, result.err)
+		}
+	}
+	if successes != 1 {
+		t.Errorf("Concurrent Reject() had %d successful calls, want 1", successes)
+	}
+}
+
+func TestRequestServiceConcurrentApproveAndReject(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		first model.RequestStatus
+	}{
+		{name: "approve wins", first: model.RequestStatusApproved},
+		{name: "reject wins", first: model.RequestStatusRejected},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			firstQuery := make(chan struct{})
+			var once sync.Once
+			matcher := sqlmock.QueryMatcherFunc(func(expected, actual string) error {
+				err := sqlmock.QueryMatcherRegexp.Match(expected, actual)
+				if err == nil {
+					once.Do(func() { close(firstQuery) })
+				}
+				return err
+			})
+			requestService, mock := newRequestServiceWithMatcher(t, matcher)
+			expectRequestByID(mock, "request-1", "PENDING", 100).WillDelayFor(50 * time.Millisecond)
+			expectRequestUpdate(mock, string(tt.first))
+			for i := 0; i < 4; i++ {
+				expectRequestByID(mock, "request-1", string(tt.first), 100)
+			}
+
+			type result struct {
+				action  model.RequestStatus
+				request *model.Request
+				err     error
+			}
+			results := make(chan result, 5)
+			run := func(action model.RequestStatus) {
+				var request *model.Request
+				var err error
+				if action == model.RequestStatusApproved {
+					request, err = requestService.Approve("request-1")
+				} else {
+					request, err = requestService.Reject("request-1")
+				}
+				results <- result{action: action, request: request, err: err}
+			}
+
+			go run(tt.first)
+			select {
+			case <-firstQuery:
+			case <-time.After(5 * time.Second):
+				t.Fatal("first operation did not reach the database")
+			}
+
+			var ready sync.WaitGroup
+			ready.Add(4)
+			start := make(chan struct{})
+			for _, action := range []model.RequestStatus{
+				model.RequestStatusApproved, model.RequestStatusRejected,
+				model.RequestStatusApproved, model.RequestStatusRejected,
+			} {
+				go func(action model.RequestStatus) {
+					ready.Done()
+					<-start
+					run(action)
+				}(action)
+			}
+			ready.Wait()
+			close(start)
+
+			successes := 0
+			for i := 0; i < 5; i++ {
+				result := <-results
+				if result.err == nil {
+					successes++
+					if result.action != tt.first || result.request == nil || result.request.Status != tt.first {
+						t.Errorf("successful %s call returned %+v, want %s", result.action, result.request, tt.first)
+					}
+				} else if result.err.Error() != "request is not pending" || result.request != nil {
+					t.Errorf("%s call returned request %+v, error %v; want nil and not-pending error", result.action, result.request, result.err)
+				}
+			}
+			if successes != 1 {
+				t.Errorf("concurrent Approve and Reject had %d successful calls, want 1", successes)
+			}
+		})
 	}
 }

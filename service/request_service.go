@@ -2,12 +2,14 @@ package service
 
 import (
 	"fmt"
+	"sync"
 	"workflow-approval/model"
 	"workflow-approval/repository"
 )
 
 type RequestService struct {
-	repo *repository.RequestRepo
+	repo  *repository.RequestRepo
+	mutex sync.Mutex
 }
 
 func NewRequestService(repo *repository.RequestRepo) *RequestService {
@@ -45,13 +47,16 @@ func (s *RequestService) Delete(id string) error {
 }
 
 func (s *RequestService) Approve(id string) (*model.Request, error) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
 	request, err := s.repo.GetByID(id)
 	if err != nil {
 		return nil, err
 	}
 
-	if request.Status == model.RequestStatusApproved {
-		return nil, fmt.Errorf("request is already approved")
+	if request.Status != model.RequestStatusPending {
+		return nil, fmt.Errorf("request is not pending")
 	}
 
 	request.Status = model.RequestStatusApproved
@@ -62,10 +67,18 @@ func (s *RequestService) Approve(id string) (*model.Request, error) {
 }
 
 func (s *RequestService) Reject(id string) (*model.Request, error) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
 	request, err := s.repo.GetByID(id)
 	if err != nil {
 		return nil, err
 	}
+
+	if request.Status != model.RequestStatusPending {
+		return nil, fmt.Errorf("request is not pending")
+	}
+
 	request.Status = model.RequestStatusRejected
 	if err := s.repo.Save(request); err != nil {
 		return nil, err

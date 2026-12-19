@@ -1,11 +1,12 @@
 package service
 
 import (
+	"errors"
 	"fmt"
 	"workflow-approval/model"
 	"workflow-approval/repository"
 
-	"uuid"
+	"gorm.io/gorm"
 )
 
 type WorkflowStepService struct {
@@ -19,20 +20,24 @@ func NewWorkflowStepService(repo *repository.WorkflowStepRepo) *WorkflowStepServ
 }
 
 func (s *WorkflowStepService) Create(w *model.WorkflowStep) error {
-
 	existing, _ := s.repo.GetWhere(map[string]interface{}{"workflow_id": w.WorkflowID, "level": w.Level})
 
 	if len(existing) > 0 {
 		return fmt.Errorf("workflow step for this workflow and level already exists")
 	}
-	return s.repo.Create(w)
+
+	if err := s.repo.Create(w); errors.Is(err, gorm.ErrForeignKeyViolated) {
+		return fmt.Errorf("workflow id %s does not exist", w.WorkflowID)
+	}
+
+	return nil
 }
 
 func (s *WorkflowStepService) GetAll() ([]model.WorkflowStep, error) {
 	return s.repo.GetAll()
 }
 
-func (s *WorkflowStepService) GetAllByWorkflowID(workflowID uuid.UUID) ([]model.WorkflowStep, error) {
+func (s *WorkflowStepService) GetAllByWorkflowID(workflowID string) ([]model.WorkflowStep, error) {
 	return s.repo.GetWhere(map[string]interface{}{"workflow_id": workflowID})
 }
 

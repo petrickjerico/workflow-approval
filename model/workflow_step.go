@@ -7,4 +7,5 @@ type WorkflowStep struct {
 	Level      int                    `json:"level" gorm:"not null;uniqueIndex:idx_workflow_level"`
 	Actor      string                 `json:"actor"`
 	Conditions map[string]interface{} `json:"conditions" gorm:"serializer:json"`
+	Workflow   Workflow               `gorm:"foreignKey:WorkflowID"`
 }

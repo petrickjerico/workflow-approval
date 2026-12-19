@@ -6,7 +6,9 @@ import (
 
 type Workflow struct {
 	Model
-	ID        string    `json:"id" gorm:"type:varchar(36);primaryKey"`
-	Name      string    `json:"name" gorm:"not null"`
-	CreatedAt time.Time `json:"created_at"`
+	ID            string         `json:"id" gorm:"type:varchar(36);primaryKey"`
+	Name          string         `json:"name" gorm:"not null"`
+	CreatedAt     time.Time      `json:"created_at"`
+	WorkflowSteps []WorkflowStep `gorm:"foreignKey:WorkflowID"`
+	Requests      []Request      `gorm:"foreignKey:WorkflowID"`
 }

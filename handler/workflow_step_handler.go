@@ -3,17 +3,23 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
-	"uuid"
 	"workflow-approval/model"
 	"workflow-approval/service"
 )
 
 type WorkflowStepHandler struct {
 	workflowStepService *service.WorkflowStepService
+	aggregatorService   *service.AggregatorService
 }
 
-func NewWorkflowStepHandler(workflowStepService *service.WorkflowStepService) *WorkflowStepHandler {
-	return &WorkflowStepHandler{workflowStepService: workflowStepService}
+func NewWorkflowStepHandler(
+	workflowStepService *service.WorkflowStepService,
+	aggregatorService *service.AggregatorService,
+) *WorkflowStepHandler {
+	return &WorkflowStepHandler{
+		workflowStepService: workflowStepService,
+		aggregatorService:   aggregatorService,
+	}
 }
 
 func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
@@ -54,13 +60,7 @@ func (h *WorkflowStepHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	workflowID, err := uuid.Parse(id)
-	if err != nil {
-		http.Error(w, "invalid id parameter", http.StatusBadRequest)
-		return
-	}
-
-	workflowSteps, err := h.workflowStepService.GetAllByWorkflowID(workflowID)
+	workflowSteps, err := h.workflowStepService.GetAllByWorkflowID(id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

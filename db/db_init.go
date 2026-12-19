@@ -30,7 +30,7 @@ func getDSN() string {
 
 func InitDB() *gorm.DB {
 	dsn := getDSN()
-	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
+	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{TranslateError: true})
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -53,10 +53,13 @@ func ConnectHandlers(db *gorm.DB) (*handler.WorkflowHandler, *handler.WorkflowSt
 	workflowStepService := service.NewWorkflowStepService(workflowStepRepo)
 	requestService := service.NewRequestService(requestRepo)
 
+	// Initialize aggregator service to provide combined functionality across multiple repositories
+	aggregatorService := service.NewAggregatorService(requestRepo, workflowStepRepo, workflowRepo)
+
 	// Initialize handlers
-	workflowHandler := handler.NewWorkflowHandler(workflowService)
-	workflowStepHandler := handler.NewWorkflowStepHandler(workflowStepService)
-	requestHandler := handler.NewRequestHandler(requestService)
+	workflowHandler := handler.NewWorkflowHandler(workflowService, aggregatorService)
+	workflowStepHandler := handler.NewWorkflowStepHandler(workflowStepService, aggregatorService)
+	requestHandler := handler.NewRequestHandler(requestService, aggregatorService)
 
 	fmt.Println("Handlers connected successfully")
 	return workflowHandler, workflowStepHandler, requestHandler

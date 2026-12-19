@@ -10,11 +10,18 @@ import (
 )
 
 type WorkflowHandler struct {
-	workflowService *service.WorkflowService
+	workflowService   *service.WorkflowService
+	aggregatorService *service.AggregatorService
 }
 
-func NewWorkflowHandler(workflowService *service.WorkflowService) *WorkflowHandler {
-	return &WorkflowHandler{workflowService: workflowService}
+func NewWorkflowHandler(
+	workflowService *service.WorkflowService,
+	aggregatorService *service.AggregatorService,
+) *WorkflowHandler {
+	return &WorkflowHandler{
+		workflowService:   workflowService,
+		aggregatorService: aggregatorService,
+	}
 }
 
 func (h *WorkflowHandler) Create(w http.ResponseWriter, r *http.Request) {

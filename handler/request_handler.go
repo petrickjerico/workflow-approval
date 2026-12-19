@@ -9,11 +9,18 @@ import (
 )
 
 type RequestHandler struct {
-	requestService *service.RequestService
+	requestService    *service.RequestService
+	aggregatorService *service.AggregatorService
 }
 
-func NewRequestHandler(requestService *service.RequestService) *RequestHandler {
-	return &RequestHandler{requestService: requestService}
+func NewRequestHandler(
+	requestService *service.RequestService,
+	aggregatorService *service.AggregatorService,
+) *RequestHandler {
+	return &RequestHandler{
+		requestService:    requestService,
+		aggregatorService: aggregatorService,
+	}
 }
 
 func (h *RequestHandler) Create(w http.ResponseWriter, r *http.Request) {

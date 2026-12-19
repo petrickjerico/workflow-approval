@@ -10,7 +10,7 @@ import (
 )
 
 func newTestWorkflowHandler() *WorkflowHandler {
-	return NewWorkflowHandler(service.NewWorkflowService(nil))
+	return NewWorkflowHandler(service.NewWorkflowService(nil), service.NewAggregatorService(nil, nil, nil))
 }
 
 func TestWorkflowHandlerCreate(t *testing.T) {
@@ -79,7 +79,7 @@ func TestWorkflowHandlerGetAllSuccess(t *testing.T) {
 }
 
 func TestWorkflowHandlerGetAllFailure(t *testing.T) {
-	handler := NewWorkflowHandler(nil)
+	handler := NewWorkflowHandler(nil, nil)
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/workflows", nil)
 

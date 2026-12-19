@@ -20,4 +20,5 @@ type Request struct {
 	Status      RequestStatus `json:"status" gorm:"type:enum('PENDING','APPROVED','REJECTED')"`
 	Amount      uint          `json:"amount"`
 	CreatedAt   time.Time     `json:"created_at"`
+	Workflow    Workflow      `gorm:"foreignKey:WorkflowID"`
 }

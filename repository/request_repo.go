@@ -17,6 +17,7 @@ func NewRequestRepository(db *gorm.DB) *RequestRepo {
 }
 
 func (r *RequestRepo) Create(request *model.Request) error {
+	request.ID = uuid.New().String()
 	result := r.db.Create(request)
 	return result.Error
 }
@@ -33,7 +34,7 @@ func (r *RequestRepo) GetWhere(condition map[string]interface{}) ([]model.Reques
 	return requests, result.Error
 }
 
-func (r *RequestRepo) GetByID(id uuid.UUID) (*model.Request, error) {
+func (r *RequestRepo) GetByID(id string) (*model.Request, error) {
 	var request model.Request
 	result := r.db.First(&request, id)
 	if result.Error != nil {
@@ -47,7 +48,7 @@ func (r *RequestRepo) Save(request *model.Request) error {
 	return result.Error
 }
 
-func (r *RequestRepo) Delete(id uuid.UUID) error {
+func (r *RequestRepo) Delete(id string) error {
 	result := r.db.Delete(&model.Request{}, id)
 	return result.Error
 }

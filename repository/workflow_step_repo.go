@@ -17,6 +17,7 @@ func NewWorkflowStepRepository(db *gorm.DB) *WorkflowStepRepo {
 }
 
 func (r *WorkflowStepRepo) Create(step *model.WorkflowStep) error {
+	step.ID = uuid.New().String()
 	result := r.db.Create(step)
 	return result.Error
 }
@@ -33,7 +34,7 @@ func (r *WorkflowStepRepo) GetWhere(condition map[string]interface{}) ([]model.W
 	return steps, result.Error
 }
 
-func (r *WorkflowStepRepo) GetByID(id uuid.UUID) (*model.WorkflowStep, error) {
+func (r *WorkflowStepRepo) GetByID(id string) (*model.WorkflowStep, error) {
 	var step model.WorkflowStep
 	result := r.db.First(&step, id)
 	if result.Error != nil {
@@ -47,7 +48,7 @@ func (r *WorkflowStepRepo) Save(step *model.WorkflowStep) error {
 	return result.Error
 }
 
-func (r *WorkflowStepRepo) Delete(id uuid.UUID) error {
+func (r *WorkflowStepRepo) Delete(id string) error {
 	result := r.db.Delete(&model.WorkflowStep{}, id)
 	return result.Error
 }

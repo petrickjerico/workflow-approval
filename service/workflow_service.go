@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"workflow-approval/model"
 	"workflow-approval/repository"
-
-	"uuid"
 )
 
 type WorkflowService struct {
@@ -29,7 +27,7 @@ func (s *WorkflowService) GetAll() ([]model.Workflow, error) {
 	return s.repo.GetAll()
 }
 
-func (s *WorkflowService) GetByID(id uuid.UUID) (*model.Workflow, error) {
+func (s *WorkflowService) GetByID(id string) (*model.Workflow, error) {
 	return s.repo.GetByID(id)
 }
 
@@ -37,6 +35,6 @@ func (s *WorkflowService) Save(w *model.Workflow) error {
 	return s.repo.Save(w)
 }
 
-func (s *WorkflowService) Delete(id uuid.UUID) error {
+func (s *WorkflowService) Delete(id string) error {
 	return s.repo.Delete(id)
 }

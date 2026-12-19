@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"workflow-approval/model"
 	"workflow-approval/repository"
-
-	"uuid"
 )
 
 type RequestService struct {
@@ -38,7 +36,7 @@ func (s *RequestService) GetAll() ([]model.Request, error) {
 	return s.repo.GetAll()
 }
 
-func (s *RequestService) GetByID(id uuid.UUID) (*model.Request, error) {
+func (s *RequestService) GetByID(id string) (*model.Request, error) {
 	return s.repo.GetByID(id)
 }
 
@@ -46,11 +44,11 @@ func (s *RequestService) Save(r *model.Request) error {
 	return s.repo.Save(r)
 }
 
-func (s *RequestService) Delete(id uuid.UUID) error {
+func (s *RequestService) Delete(id string) error {
 	return s.repo.Delete(id)
 }
 
-func (s *RequestService) Approve(id uuid.UUID) (*model.Request, error) {
+func (s *RequestService) Approve(id string) (*model.Request, error) {
 	request, err := s.repo.GetByID(id)
 	if err != nil {
 		return nil, err
@@ -67,7 +65,7 @@ func (s *RequestService) Approve(id uuid.UUID) (*model.Request, error) {
 	return request, nil
 }
 
-func (s *RequestService) Reject(id uuid.UUID) (*model.Request, error) {
+func (s *RequestService) Reject(id string) (*model.Request, error) {
 	request, err := s.repo.GetByID(id)
 	if err != nil {
 		return nil, err

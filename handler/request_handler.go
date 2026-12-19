@@ -15,6 +15,7 @@ type RequestHandler struct {
 func NewRequestHandler(requestService *service.RequestService) *RequestHandler {
 	return &RequestHandler{requestService: requestService}
 }
+
 func (h *RequestHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var request model.Request
 
@@ -40,19 +41,18 @@ func (h *RequestHandler) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *RequestHandler) GetByID(w http.ResponseWriter, r *http.Request) {
-	idStr := r.URL.Query().Get("id")
-	if idStr == "" {
+	id := r.URL.Query().Get("id")
+	if id == "" {
 		http.Error(w, "missing id parameter", http.StatusBadRequest)
 		return
 	}
 
-	uuid, err := uuid.Parse(idStr)
-	if err != nil {
-		http.Error(w, "invalid id parameter", http.StatusBadRequest)
+	if _, err := uuid.Parse(id); err != nil {
+		http.Error(w, "invalid uuid for id parameter", http.StatusBadRequest)
 		return
 	}
 
-	request, err := h.requestService.GetByID(uuid)
+	request, err := h.requestService.GetByID(id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -76,13 +76,12 @@ func (h *RequestHandler) Approve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	uuid, err := uuid.Parse(id)
-	if err != nil {
-		http.Error(w, "invalid id parameter", http.StatusBadRequest)
+	if _, err := uuid.Parse(id); err != nil {
+		http.Error(w, "invalid uuid for id parameter", http.StatusBadRequest)
 		return
 	}
 
-	request, err := h.requestService.Approve(uuid)
+	request, err := h.requestService.Approve(id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -106,13 +105,12 @@ func (h *RequestHandler) Reject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	uuid, err := uuid.Parse(id)
-	if err != nil {
-		http.Error(w, "invalid id parameter", http.StatusBadRequest)
+	if _, err := uuid.Parse(id); err != nil {
+		http.Error(w, "invalid uuid for id parameter", http.StatusBadRequest)
 		return
 	}
 
-	request, err := h.requestService.Reject(uuid)
+	request, err := h.requestService.Reject(id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

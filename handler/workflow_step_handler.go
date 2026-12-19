@@ -31,8 +31,6 @@ func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	workflowStep.WorkflowID, _ = uuid.Parse(id)
-
 	if err := h.workflowStepService.Create(&workflowStep); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

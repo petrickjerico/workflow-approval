@@ -60,15 +60,14 @@ func (h *WorkflowHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *WorkflowHandler) GetByID(w http.ResponseWriter, r *http.Request) {
-	idStr := r.URL.Query().Get("id")
-	if idStr == "" {
+	id := r.URL.Query().Get("id")
+	if id == "" {
 		http.Error(w, "missing id parameter", http.StatusBadRequest)
 		return
 	}
 
-	id, err := uuid.Parse(idStr)
-	if err != nil {
-		http.Error(w, "invalid id parameter", http.StatusBadRequest)
+	if _, err := uuid.Parse(id); err != nil {
+		http.Error(w, "invalid uuid for id parameter", http.StatusBadRequest)
 		return
 	}
 

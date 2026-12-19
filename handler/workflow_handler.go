@@ -42,7 +42,7 @@ func (h *WorkflowHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	workflow, err := h.workflowService.Create(&workflowDTO)
-	if strings.Contains(err.Error(), "workflow name cannot be empty") {
+	if err != nil && strings.Contains(err.Error(), "workflow name cannot be empty") {
 		errMsg := err.Error()
 		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return

@@ -1,8 +1,7 @@
 package model
 
 type Response struct {
-	Model
-	Success bool        `json:"success"`
+	Success bool        `json:"success" example:"true"`
 	Data    interface{} `json:"data"`
-	Error   *string     `json:"error"`
+	Error   *string     `json:"error" example:"Invalid request"`
 }

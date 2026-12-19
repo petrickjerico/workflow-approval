@@ -9,9 +9,19 @@ import (
 	"syscall"
 	"time"
 	"workflow-approval/db"
+
+	_ "workflow-approval/docs"
+
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
+// @title Workflow Approval API
+// @version 1.0
+// @description API documentation for the Workflow Approval system.
+// @host localhost:8080
+// @BasePath /
 func main() {
+
 	database := db.InitDB()
 	workflowHandler, workflowStepHandler, requestHandler := db.ConnectHandlers(database)
 
@@ -28,6 +38,8 @@ func main() {
 	mux.HandleFunc("GET /requests/{id}", requestHandler.GetByID)
 	mux.HandleFunc("POST /requests/{id}/approve", requestHandler.Approve)
 	mux.HandleFunc("POST /requests/{id}/reject", requestHandler.Reject)
+
+	mux.Handle("GET /swagger/", httpSwagger.WrapHandler)
 
 	srv := &http.Server{
 		Addr:    ":8080",

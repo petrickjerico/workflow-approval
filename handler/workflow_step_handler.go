@@ -27,6 +27,18 @@ func NewWorkflowStepHandler(
 	}
 }
 
+// @Summary Create a new workflow step
+// @Description Create a new workflow step for a workflow
+// @Tags workflow-steps
+// @Accept json
+// @Produce json
+// @Param id path string true "Workflow ID"
+// @Param workflowStep body model.WorkflowStepDTO true "Workflow Step DTO"
+// @Success 201 {object} model.Response{data=model.WorkflowStep}
+// @Failure 400 {object} model.WorkflowStepResponse400Doc
+// @Failure 404 {object} model.WorkflowStepResponse404Doc
+// @Failure 500 {object} model.WorkflowStepResponse500Doc
+// @Router /workflows/{id}/steps [post]
 func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var workflowStepDTO model.WorkflowStepDTO
 
@@ -58,6 +70,16 @@ func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 	RespondWithJSON(w, http.StatusCreated, &workflowStep, nil)
 }
 
+// @Summary Get all workflow steps for a workflow
+// @Description Retrieve all workflow steps for a specific workflow by its ID
+// @Tags workflow-steps
+// @Accept json
+// @Produce json
+// @Param id path string true "Workflow ID"
+// @Success 200 {array} model.WorkflowStepResponse201Doc{data=[]model.WorkflowStep}
+// @Failure 400 {object} model.WorkflowStepResponse400Doc
+// @Failure 500 {object} model.WorkflowStepResponse500Doc
+// @Router /workflows/{id}/steps [get]
 func (h *WorkflowStepHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 

@@ -1,0 +1,594 @@
+basePath: /
+definitions:
+  model.ApprovedRequestDoc:
+    properties:
+      amount:
+        example: 1000000
+        type: integer
+      created_at:
+        example: "2025-01-01T10:00:00Z"
+        type: string
+      current_step:
+        example: 2
+        type: integer
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      status:
+        allOf:
+        - $ref: '#/definitions/model.RequestStatus'
+        example: APPROVED
+      workflow_id:
+        example: 9876a5432-b1c4-5678-90ab-cdef12345678
+        type: string
+    type: object
+  model.PendingRequestDoc:
+    properties:
+      amount:
+        example: 1000000
+        type: integer
+      created_at:
+        example: "2025-01-01T10:00:00Z"
+        type: string
+      current_step:
+        example: 1
+        type: integer
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      status:
+        allOf:
+        - $ref: '#/definitions/model.RequestStatus'
+        example: PENDING
+      workflow_id:
+        example: 9876a5432-b1c4-5678-90ab-cdef12345678
+        type: string
+    type: object
+  model.RejectedRequestDoc:
+    properties:
+      amount:
+        example: 1000000
+        type: integer
+      created_at:
+        example: "2025-01-01T10:00:00Z"
+        type: string
+      current_step:
+        example: 2
+        type: integer
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      status:
+        allOf:
+        - $ref: '#/definitions/model.RequestStatus'
+        example: REJECTED
+      workflow_id:
+        example: 9876a5432-b1c4-5678-90ab-cdef12345678
+        type: string
+    type: object
+  model.RequestDTO:
+    properties:
+      amount:
+        example: 1000000
+        type: integer
+      current_step:
+        example: 1
+        type: integer
+      workflow_id:
+        example: 9876a5432-b1c4-5678-90ab-cdef12345678
+        type: string
+    type: object
+  model.RequestResponse201Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: ""
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  model.RequestResponse400Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: invalid uuid for id parameter
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+  model.RequestResponse404Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: request not found
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+  model.RequestResponse500Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: internal server error
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+  model.RequestStatus:
+    enum:
+    - PENDING
+    - APPROVED
+    - REJECTED
+    type: string
+    x-enum-varnames:
+    - RequestStatusPending
+    - RequestStatusApproved
+    - RequestStatusRejected
+  model.Response:
+    properties:
+      data: {}
+      error:
+        example: Invalid request
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  model.Workflow:
+    properties:
+      created_at:
+        example: "2025-01-01T10:00:00Z"
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      name:
+        example: Purchase Approval
+        type: string
+    type: object
+  model.WorkflowDTO:
+    properties:
+      name:
+        example: Purchase Approval
+        type: string
+    type: object
+  model.WorkflowResponse201Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: ""
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  model.WorkflowResponse400Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: workflow name cannot be empty
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+  model.WorkflowResponse404Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: no workflow found
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+  model.WorkflowResponse500Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: internal server error
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+  model.WorkflowStep:
+    properties:
+      actor:
+        example: Manager
+        type: string
+      conditions:
+        example: '{"min_amount":"1000000"}'
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      level:
+        example: 1
+        type: integer
+      workflow_id:
+        example: 9876a5432-b1c4-5678-90ab-cdef12345678
+        type: string
+    type: object
+  model.WorkflowStepDTO:
+    type: object
+  model.WorkflowStepResponse201Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: ""
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  model.WorkflowStepResponse400Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: workflow step level cannot be empty
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+  model.WorkflowStepResponse404Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: workflow not found
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+  model.WorkflowStepResponse500Doc:
+    properties:
+      data:
+        type: object
+      error:
+        example: internal server error
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API documentation for the Workflow Approval system.
+  title: Workflow Approval API
+  version: "1.0"
+paths:
+  /requests:
+    post:
+      consumes:
+      - application/json
+      description: Create a new request for a workflow
+      parameters:
+      - description: Request DTO
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.RequestDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.RequestResponse201Doc'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.PendingRequestDoc'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.RequestResponse400Doc'
+      summary: Create a new request
+      tags:
+      - requests
+  /requests/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a request by its ID
+      parameters:
+      - description: Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.RequestResponse201Doc'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.ApprovedRequestDoc'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.RequestResponse400Doc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.RequestResponse404Doc'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.RequestResponse500Doc'
+      summary: Get a request by ID
+      tags:
+      - requests
+  /requests/{id}/approve:
+    post:
+      consumes:
+      - application/json
+      description: Approve a request by ID
+      parameters:
+      - description: Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.RequestResponse201Doc'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.ApprovedRequestDoc'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.RequestResponse400Doc'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.RequestResponse500Doc'
+      summary: Approve a request
+      tags:
+      - requests
+  /requests/{id}/reject:
+    post:
+      consumes:
+      - application/json
+      description: Reject a request by ID
+      parameters:
+      - description: Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.RequestResponse201Doc'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.RejectedRequestDoc'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.RequestResponse400Doc'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.RequestResponse500Doc'
+      summary: Reject a request
+      tags:
+      - requests
+  /workflows:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all workflows
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WorkflowResponse201Doc'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.Workflow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.WorkflowResponse500Doc'
+      summary: Get all workflows
+      tags:
+      - workflows
+    post:
+      consumes:
+      - application/json
+      description: Create a new workflow
+      parameters:
+      - description: Workflow DTO
+        in: body
+        name: workflow
+        required: true
+        schema:
+          $ref: '#/definitions/model.WorkflowDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WorkflowResponse201Doc'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Workflow'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.WorkflowResponse400Doc'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.WorkflowResponse500Doc'
+      summary: Create a new workflow
+      tags:
+      - workflows
+  /workflows/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a workflow by its ID
+      parameters:
+      - description: Workflow ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WorkflowResponse201Doc'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Workflow'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.WorkflowResponse400Doc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.WorkflowResponse404Doc'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.WorkflowResponse500Doc'
+      summary: Get a workflow by ID
+      tags:
+      - workflows
+  /workflows/{id}/steps:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all workflow steps for a specific workflow by its ID
+      parameters:
+      - description: Workflow ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              allOf:
+              - $ref: '#/definitions/model.WorkflowStepResponse201Doc'
+              - properties:
+                  data:
+                    items:
+                      $ref: '#/definitions/model.WorkflowStep'
+                    type: array
+                type: object
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.WorkflowStepResponse400Doc'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.WorkflowStepResponse500Doc'
+      summary: Get all workflow steps for a workflow
+      tags:
+      - workflow-steps
+    post:
+      consumes:
+      - application/json
+      description: Create a new workflow step for a workflow
+      parameters:
+      - description: Workflow ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Workflow Step DTO
+        in: body
+        name: workflowStep
+        required: true
+        schema:
+          $ref: '#/definitions/model.WorkflowStepDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.WorkflowStep'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.WorkflowStepResponse400Doc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.WorkflowStepResponse404Doc'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.WorkflowStepResponse500Doc'
+      summary: Create a new workflow step
+      tags:
+      - workflow-steps
+swagger: "2.0"

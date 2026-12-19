@@ -27,6 +27,15 @@ func NewRequestHandler(
 	}
 }
 
+// @Summary Create a new request
+// @Description Create a new request for a workflow
+// @Tags requests
+// @Accept json
+// @Produce json
+// @Param request body model.RequestDTO true "Request DTO"
+// @Success 201 {object} model.RequestResponse201Doc{data=model.PendingRequestDoc}
+// @Failure 400 {object} model.RequestResponse400Doc
+// @Router /requests [post]
 func (h *RequestHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var requestDTO model.RequestDTO
 
@@ -50,6 +59,17 @@ func (h *RequestHandler) Create(w http.ResponseWriter, r *http.Request) {
 	RespondWithJSON(w, http.StatusCreated, &request, nil)
 }
 
+// @Summary Get a request by ID
+// @Description Retrieve a request by its ID
+// @Tags requests
+// @Accept json
+// @Produce json
+// @Param id path string true "Request ID"
+// @Success 200 {object} model.RequestResponse201Doc{data=model.ApprovedRequestDoc}
+// @Failure 400 {object} model.RequestResponse400Doc
+// @Failure 404 {object} model.RequestResponse404Doc
+// @Failure 500 {object} model.RequestResponse500Doc
+// @Router /requests/{id} [get]
 func (h *RequestHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
@@ -60,7 +80,11 @@ func (h *RequestHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	request, err := h.requestService.GetByID(id)
-	if err != nil {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		errMsg := fmt.Errorf("request not found").Error()
+		RespondWithJSON(w, http.StatusNotFound, struct{}{}, &errMsg)
+		return
+	} else if err != nil {
 		errMsg := err.Error()
 		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
@@ -69,6 +93,16 @@ func (h *RequestHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	RespondWithJSON(w, http.StatusOK, &request, nil)
 }
 
+// @Summary Approve a request
+// @Description Approve a request by ID
+// @Tags requests
+// @Accept json
+// @Produce json
+// @Param id path string true "Request ID"
+// @Success 200 {object} model.RequestResponse201Doc{data=model.ApprovedRequestDoc}
+// @Failure 400 {object} model.RequestResponse400Doc
+// @Failure 500 {object} model.RequestResponse500Doc
+// @Router /requests/{id}/approve [post]
 func (h *RequestHandler) Approve(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
@@ -88,6 +122,16 @@ func (h *RequestHandler) Approve(w http.ResponseWriter, r *http.Request) {
 	RespondWithJSON(w, http.StatusOK, &request, nil)
 }
 
+// @Summary Reject a request
+// @Description Reject a request by ID
+// @Tags requests
+// @Accept json
+// @Produce json
+// @Param id path string true "Request ID"
+// @Success 200 {object} model.RequestResponse201Doc{data=model.RejectedRequestDoc}
+// @Failure 400 {object} model.RequestResponse400Doc
+// @Failure 500 {object} model.RequestResponse500Doc
+// @Router /requests/{id}/reject [post]
 func (h *RequestHandler) Reject(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 

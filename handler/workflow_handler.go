@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"workflow-approval/model"
 	"workflow-approval/service"
 
@@ -24,6 +25,16 @@ func NewWorkflowHandler(
 	}
 }
 
+// @Summary Create a new workflow
+// @Description Create a new workflow
+// @Tags workflows
+// @Accept json
+// @Produce json
+// @Param workflow body model.WorkflowDTO true "Workflow DTO"
+// @Success 201 {object} model.WorkflowResponse201Doc{data=model.Workflow}
+// @Failure 400 {object} model.WorkflowResponse400Doc
+// @Failure 500 {object} model.WorkflowResponse500Doc
+// @Router /workflows [post]
 func (h *WorkflowHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var workflowDTO model.WorkflowDTO
 
@@ -34,7 +45,11 @@ func (h *WorkflowHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	workflow, err := h.workflowService.Create(&workflowDTO)
-	if err != nil {
+	if strings.Contains(err.Error(), "workflow name cannot be empty") {
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
+		return
+	} else if err != nil {
 		errMsg := err.Error()
 		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
@@ -43,6 +58,14 @@ func (h *WorkflowHandler) Create(w http.ResponseWriter, r *http.Request) {
 	RespondWithJSON(w, http.StatusCreated, &workflow, nil)
 }
 
+// @Summary Get all workflows
+// @Description Retrieve all workflows
+// @Tags workflows
+// @Accept json
+// @Produce json
+// @Success 200 {object} model.WorkflowResponse201Doc{data=[]model.Workflow}
+// @Failure 500 {object} model.WorkflowResponse500Doc
+// @Router /workflows [get]
 func (h *WorkflowHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	workflows, err := h.workflowService.GetAll()
 	if err != nil {
@@ -54,6 +77,17 @@ func (h *WorkflowHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	RespondWithJSON(w, http.StatusOK, &workflows, nil)
 }
 
+// @Summary Get a workflow by ID
+// @Description Retrieve a workflow by its ID
+// @Tags workflows
+// @Accept json
+// @Produce json
+// @Param id path string true "Workflow ID"
+// @Success 200 {object} model.WorkflowResponse201Doc{data=model.Workflow}
+// @Failure 400 {object} model.WorkflowResponse400Doc
+// @Failure 404 {object} model.WorkflowResponse404Doc
+// @Failure 500 {object} model.WorkflowResponse500Doc
+// @Router /workflows/{id} [get]
 func (h *WorkflowHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 

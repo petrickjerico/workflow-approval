@@ -2,19 +2,23 @@ package service
 
 import (
 	"fmt"
+	"sort"
 	"sync"
 	"workflow-approval/model"
 	"workflow-approval/repository"
 )
 
 type RequestService struct {
-	repo  *repository.RequestRepo
+	requestRepo      *repository.RequestRepo
+	workflowStepRepo *repository.WorkflowStepRepo
+
 	mutex sync.Mutex
 }
 
-func NewRequestService(repo *repository.RequestRepo) *RequestService {
+func NewRequestService(requestRepo *repository.RequestRepo, workflowStepRepo *repository.WorkflowStepRepo) *RequestService {
 	return &RequestService{
-		repo: repo,
+		requestRepo:      requestRepo,
+		workflowStepRepo: workflowStepRepo,
 	}
 }
 
@@ -27,30 +31,46 @@ func (s *RequestService) Create(r *model.RequestDTO) (*model.Request, error) {
 		return nil, fmt.Errorf("request amount must be greater than 0")
 	}
 
-	return s.repo.Create(r.ToModel())
+	workflowSteps, err := s.workflowStepRepo.GetWhere(map[string]interface{}{"workflow_id": r.WorkflowID})
+
+	if err != nil {
+		return nil, fmt.Errorf("failed to get workflow steps: %w", err)
+	}
+
+	sort.Slice(workflowSteps, func(i, j int) bool {
+		return workflowSteps[i].Level < workflowSteps[j].Level
+	})
+
+	step := 1
+	for step+1 < len(workflowSteps) && r.Amount > workflowSteps[step].Conditions["minAmount"].(uint) {
+		step++
+		r.CurrentStep = workflowSteps[step].Level
+	}
+
+	return s.requestRepo.Create(r.ToModel())
 }
 
 func (s *RequestService) GetAll() ([]model.Request, error) {
-	return s.repo.GetAll()
+	return s.requestRepo.GetAll()
 }
 
 func (s *RequestService) GetByID(id string) (*model.Request, error) {
-	return s.repo.GetByID(id)
+	return s.requestRepo.GetByID(id)
 }
 
 func (s *RequestService) Save(r *model.Request) error {
-	return s.repo.Save(r)
+	return s.requestRepo.Save(r)
 }
 
 func (s *RequestService) Delete(id string) error {
-	return s.repo.Delete(id)
+	return s.requestRepo.Delete(id)
 }
 
 func (s *RequestService) Approve(id string) (*model.Request, error) {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
-	request, err := s.repo.GetByID(id)
+	request, err := s.requestRepo.GetByID(id)
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +80,7 @@ func (s *RequestService) Approve(id string) (*model.Request, error) {
 	}
 
 	request.Status = model.RequestStatusApproved
-	if err := s.repo.Save(request); err != nil {
+	if err := s.requestRepo.Save(request); err != nil {
 		return nil, err
 	}
 	return request, nil
@@ -70,7 +90,7 @@ func (s *RequestService) Reject(id string) (*model.Request, error) {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
-	request, err := s.repo.GetByID(id)
+	request, err := s.requestRepo.GetByID(id)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +100,7 @@ func (s *RequestService) Reject(id string) (*model.Request, error) {
 	}
 
 	request.Status = model.RequestStatusRejected
-	if err := s.repo.Save(request); err != nil {
+	if err := s.requestRepo.Save(request); err != nil {
 		return nil, err
 	}
 	return request, nil

@@ -51,7 +51,7 @@ func ConnectHandlers(db *gorm.DB) (*handler.WorkflowHandler, *handler.WorkflowSt
 	// Initialize services
 	workflowService := service.NewWorkflowService(workflowRepo)
 	workflowStepService := service.NewWorkflowStepService(workflowStepRepo)
-	requestService := service.NewRequestService(requestRepo)
+	requestService := service.NewRequestService(requestRepo, workflowStepRepo)
 
 	// Initialize handlers
 	workflowHandler := handler.NewWorkflowHandler(workflowService)

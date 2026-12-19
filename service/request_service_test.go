@@ -57,7 +57,7 @@ func newRequestServiceWithMatcher(t *testing.T, matcher sqlmock.QueryMatcher) (*
 		}
 	})
 
-	return service.NewRequestService(repository.NewRequestRepository(db)), mock
+	return service.NewRequestService(repository.NewRequestRepository(db), repository.NewWorkflowStepRepository(db)), mock
 }
 
 func expectRequestByID(mock sqlmock.Sqlmock, id, status string, amount int64) *sqlmock.ExpectedQuery {

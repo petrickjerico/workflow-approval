@@ -16,10 +16,10 @@ func NewWorkflowRepository(db *gorm.DB) *WorkflowRepo {
 	return &WorkflowRepo{db: db}
 }
 
-func (r *WorkflowRepo) Create(workflow *model.Workflow) error {
+func (r *WorkflowRepo) Create(workflow *model.Workflow) (*model.Workflow, error) {
 	workflow.ID = uuid.New().String()
 	result := r.db.Create(workflow)
-	return result.Error
+	return workflow, result.Error
 }
 
 func (r *WorkflowRepo) GetAll() ([]model.Workflow, error) {

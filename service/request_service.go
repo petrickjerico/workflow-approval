@@ -19,24 +19,23 @@ func NewRequestService(repo *repository.RequestRepo) *RequestService {
 	}
 }
 
-func (s *RequestService) Create(r *model.Request) error {
+func (s *RequestService) Create(r *model.RequestDTO) (*model.Request, error) {
 	if r.CurrentStep != 1 {
-		return fmt.Errorf("current step must be 1 or null for new request")
-	}
-
-	if r.Status != model.RequestStatusPending {
-		return fmt.Errorf("request status must be pending for new request")
+		return nil, fmt.Errorf("current step must be 1 or null for new request")
 	}
 
 	if r.Amount <= 0 {
-		return fmt.Errorf("request amount must be greater than 0")
+		return nil, fmt.Errorf("request amount must be greater than 0")
 	}
 
-	if err := s.repo.Create(r); errors.Is(err, gorm.ErrForeignKeyViolated) {
-		return fmt.Errorf("workflow id %s does not exist", r.WorkflowID)
+	createdModel, err := s.repo.Create(r.ToModel())
+	if errors.Is(err, gorm.ErrForeignKeyViolated) {
+		return nil, fmt.Errorf("workflow id %s does not exist", r.WorkflowID)
+	} else if err != nil {
+		return nil, err
 	}
 
-	return nil
+	return createdModel, nil
 }
 
 func (s *RequestService) GetAll() ([]model.Request, error) {

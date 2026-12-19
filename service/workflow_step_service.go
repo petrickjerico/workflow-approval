@@ -19,18 +19,21 @@ func NewWorkflowStepService(repo *repository.WorkflowStepRepo) *WorkflowStepServ
 	}
 }
 
-func (s *WorkflowStepService) Create(w *model.WorkflowStep) error {
+func (s *WorkflowStepService) Create(w *model.WorkflowStepDTO) (*model.WorkflowStep, error) {
 	existing, _ := s.repo.GetWhere(map[string]interface{}{"workflow_id": w.WorkflowID, "level": w.Level})
 
 	if len(existing) > 0 {
-		return fmt.Errorf("workflow step for this workflow and level already exists")
+		return nil, fmt.Errorf("workflow step for this workflow and level already exists")
 	}
 
-	if err := s.repo.Create(w); errors.Is(err, gorm.ErrForeignKeyViolated) {
-		return fmt.Errorf("workflow id %s does not exist", w.WorkflowID)
+	createdModel, err := s.repo.Create(w.ToModel())
+	if errors.Is(err, gorm.ErrForeignKeyViolated) {
+		return nil, fmt.Errorf("workflow id %s does not exist", w.WorkflowID)
+	} else if err != nil {
+		return nil, err
 	}
 
-	return nil
+	return createdModel, nil
 }
 
 func (s *WorkflowStepService) GetAll() ([]model.WorkflowStep, error) {

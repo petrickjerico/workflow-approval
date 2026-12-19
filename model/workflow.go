@@ -12,3 +12,14 @@ type Workflow struct {
 	WorkflowSteps []WorkflowStep `gorm:"foreignKey:WorkflowID"`
 	Requests      []Request      `gorm:"foreignKey:WorkflowID"`
 }
+
+type WorkflowDTO struct {
+	DTO
+	Name string `json:"name"`
+}
+
+func (w *WorkflowDTO) ToModel() *Workflow {
+	return &Workflow{
+		Name: w.Name,
+	}
+}

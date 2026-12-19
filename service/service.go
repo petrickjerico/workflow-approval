@@ -5,7 +5,7 @@ import (
 )
 
 type Service interface {
-	Create(item *model.Model) error
+	Create(dto *model.DTO) (*model.Model, error)
 	GetAll() ([]model.Model, error)
 	GetByID(id string) (*model.Model, error)
 	Save(r *model.Model) error

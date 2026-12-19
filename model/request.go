@@ -22,3 +22,18 @@ type Request struct {
 	CreatedAt   time.Time     `json:"created_at"`
 	Workflow    Workflow      `gorm:"foreignKey:WorkflowID"`
 }
+
+type RequestDTO struct {
+	DTO
+	WorkflowID  string `json:"workflow_id"`
+	CurrentStep uint   `json:"current_step"`
+	Amount      uint   `json:"amount"`
+}
+
+func (r *RequestDTO) ToModel() *Request {
+	return &Request{
+		WorkflowID:  r.WorkflowID,
+		CurrentStep: r.CurrentStep,
+		Amount:      r.Amount,
+	}
+}

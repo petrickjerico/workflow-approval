@@ -16,10 +16,10 @@ func NewRequestRepository(db *gorm.DB) *RequestRepo {
 	return &RequestRepo{db: db}
 }
 
-func (r *RequestRepo) Create(request *model.Request) error {
+func (r *RequestRepo) Create(request *model.Request) (*model.Request, error) {
 	request.ID = uuid.New().String()
 	result := r.db.Create(request)
-	return result.Error
+	return request, result.Error
 }
 
 func (r *RequestRepo) GetAll() ([]model.Request, error) {

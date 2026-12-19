@@ -16,11 +16,17 @@ func NewWorkflowService(repo *repository.WorkflowRepo) *WorkflowService {
 	}
 }
 
-func (s *WorkflowService) Create(r *model.Workflow) error {
+func (s *WorkflowService) Create(r *model.WorkflowDTO) (*model.Workflow, error) {
 	if r.Name == "" {
-		return fmt.Errorf("workflow name cannot be empty")
+		return nil, fmt.Errorf("workflow name cannot be empty")
 	}
-	return s.repo.Create(r)
+
+	createdModel, err := s.repo.Create(r.ToModel())
+	if err != nil {
+		return nil, err
+	}
+
+	return createdModel, nil
 }
 
 func (s *WorkflowService) GetAll() ([]model.Workflow, error) {

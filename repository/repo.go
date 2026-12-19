@@ -5,7 +5,7 @@ import (
 )
 
 type Repository interface {
-	Create(item *model.Model) error
+	Create(item *model.Model) (*model.Model, error)
 	GetAll() ([]model.Model, error)
 	GetWhere(condition map[string]interface{}) ([]model.Model, error)
 	GetByID(id string) (*model.Model, error)

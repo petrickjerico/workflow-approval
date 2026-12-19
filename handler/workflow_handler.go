@@ -25,14 +25,15 @@ func NewWorkflowHandler(
 }
 
 func (h *WorkflowHandler) Create(w http.ResponseWriter, r *http.Request) {
-	var workflow model.Workflow
+	var workflowDTO model.WorkflowDTO
 
-	if err := json.NewDecoder(r.Body).Decode(&workflow); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&workflowDTO); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	if err := h.workflowService.Create(&workflow); err != nil {
+	workflow, err := h.workflowService.Create(&workflowDTO)
+	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}

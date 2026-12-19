@@ -23,6 +23,7 @@ func NewWorkflowStepHandler(
 }
 
 func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
+	var workflowStepDTO model.WorkflowStepDTO
 
 	id := r.URL.Query().Get("id")
 	if id == "" {
@@ -30,14 +31,13 @@ func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var workflowStep model.WorkflowStep
-
-	if err := json.NewDecoder(r.Body).Decode(&workflowStep); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&workflowStepDTO); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	if err := h.workflowStepService.Create(&workflowStep); err != nil {
+	workflowStep, err := h.workflowStepService.Create(&workflowStepDTO)
+	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}

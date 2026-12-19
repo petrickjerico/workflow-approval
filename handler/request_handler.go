@@ -24,14 +24,15 @@ func NewRequestHandler(
 }
 
 func (h *RequestHandler) Create(w http.ResponseWriter, r *http.Request) {
-	var request model.Request
+	var requestDTO model.RequestDTO
 
-	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&requestDTO); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	if err := h.requestService.Create(&request); err != nil {
+	request, err := h.requestService.Create(&requestDTO)
+	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}

@@ -27,110 +27,89 @@ func (h *RequestHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var requestDTO model.RequestDTO
 
 	if err := json.NewDecoder(r.Body).Decode(&requestDTO); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	request, err := h.requestService.Create(&requestDTO)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
 	}
 
-	jsonResponse, _ := json.Marshal(model.Response{
-		Success: true,
-		Data:    &request,
-		Error:   nil,
-	})
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	w.Write(jsonResponse)
+	RespondWithJSON(w, http.StatusCreated, &request, nil)
 }
 
 func (h *RequestHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 	if id == "" {
-		http.Error(w, "missing id parameter", http.StatusBadRequest)
+		errMsg := "missing id parameter"
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	if _, err := uuid.Parse(id); err != nil {
-		http.Error(w, "invalid uuid for id parameter", http.StatusBadRequest)
+		errMsg := "invalid uuid for id parameter"
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	request, err := h.requestService.GetByID(id)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
 	}
 
-	jsonResponse, _ := json.Marshal(model.Response{
-		Success: true,
-		Data:    &request,
-		Error:   nil,
-	})
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	w.Write(jsonResponse)
+	RespondWithJSON(w, http.StatusOK, &request, nil)
 }
 
 func (h *RequestHandler) Approve(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 	if id == "" {
-		http.Error(w, "missing id parameter", http.StatusBadRequest)
+		errMsg := "missing id parameter"
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	if _, err := uuid.Parse(id); err != nil {
-		http.Error(w, "invalid uuid for id parameter", http.StatusBadRequest)
+		errMsg := "invalid uuid for id parameter"
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	request, err := h.requestService.Approve(id)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
 	}
 
-	jsonResponse, _ := json.Marshal(model.Response{
-		Success: true,
-		Data:    &request,
-		Error:   nil,
-	})
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	w.Write(jsonResponse)
+	RespondWithJSON(w, http.StatusOK, &request, nil)
 }
 
 func (h *RequestHandler) Reject(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 	if id == "" {
-		http.Error(w, "missing id parameter", http.StatusBadRequest)
+		errMsg := "missing id parameter"
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	if _, err := uuid.Parse(id); err != nil {
-		http.Error(w, "invalid uuid for id parameter", http.StatusBadRequest)
+		errMsg := "invalid uuid for id parameter"
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	request, err := h.requestService.Reject(id)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
 	}
 
-	jsonResponse, _ := json.Marshal(model.Response{
-		Success: true,
-		Data:    &request,
-		Error:   nil,
-	})
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	w.Write(jsonResponse)
+	RespondWithJSON(w, http.StatusOK, &request, nil)
 }

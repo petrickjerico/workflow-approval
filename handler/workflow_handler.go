@@ -28,70 +28,52 @@ func (h *WorkflowHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var workflowDTO model.WorkflowDTO
 
 	if err := json.NewDecoder(r.Body).Decode(&workflowDTO); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	workflow, err := h.workflowService.Create(&workflowDTO)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
 	}
 
-	jsonResponse, _ := json.Marshal(model.Response{
-		Success: true,
-		Data:    &workflow,
-		Error:   nil,
-	})
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	w.Write(jsonResponse)
+	RespondWithJSON(w, http.StatusCreated, &workflow, nil)
 }
 
 func (h *WorkflowHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	workflows, err := h.workflowService.GetAll()
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
 	}
 
-	jsonResponse, _ := json.Marshal(model.Response{
-		Success: true,
-		Data:    &workflows,
-		Error:   nil,
-	})
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	w.Write(jsonResponse)
+	RespondWithJSON(w, http.StatusOK, &workflows, nil)
 }
 
 func (h *WorkflowHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 	if id == "" {
-		http.Error(w, "missing id parameter", http.StatusBadRequest)
+		errMsg := "missing id parameter"
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	if _, err := uuid.Parse(id); err != nil {
-		http.Error(w, "invalid uuid for id parameter", http.StatusBadRequest)
+		errMsg := "invalid uuid for id parameter"
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	workflow, err := h.workflowService.GetByID(id)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
 	}
 
-	jsonResponse, _ := json.Marshal(model.Response{
-		Success: true,
-		Data:    &workflow,
-		Error:   nil,
-	})
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	w.Write(jsonResponse)
+	RespondWithJSON(w, http.StatusOK, &workflow, nil)
 }

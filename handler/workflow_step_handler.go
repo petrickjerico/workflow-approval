@@ -27,52 +27,41 @@ func (h *WorkflowStepHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	id := r.URL.Query().Get("id")
 	if id == "" {
-		http.Error(w, "missing id parameter", http.StatusBadRequest)
+		errMsg := "missing id parameter"
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&workflowStepDTO); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	workflowStep, err := h.workflowStepService.Create(&workflowStepDTO)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
 	}
 
-	jsonResponse, _ := json.Marshal(model.Response{
-		Success: true,
-		Data:    &workflowStep,
-		Error:   nil,
-	})
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	w.Write(jsonResponse)
+	RespondWithJSON(w, http.StatusCreated, &workflowStep, nil)
 }
 
 func (h *WorkflowStepHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 	if id == "" {
-		http.Error(w, "missing id parameter", http.StatusBadRequest)
+		errMsg := "missing id parameter"
+		RespondWithJSON(w, http.StatusBadRequest, struct{}{}, &errMsg)
 		return
 	}
 
 	workflowSteps, err := h.workflowStepService.GetAllByWorkflowID(id)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		errMsg := err.Error()
+		RespondWithJSON(w, http.StatusInternalServerError, struct{}{}, &errMsg)
 		return
 	}
 
-	jsonResponse, _ := json.Marshal(model.Response{
-		Success: true,
-		Data:    &workflowSteps,
-		Error:   nil,
-	})
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	w.Write(jsonResponse)
+	RespondWithJSON(w, http.StatusOK, &workflowSteps, nil)
 }
